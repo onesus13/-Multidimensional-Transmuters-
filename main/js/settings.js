@@ -29,6 +29,7 @@
         '<div style="background:rgba(13,17,23,0.75); border:1px solid #30363d; border-radius:8px; padding:14px; margin-bottom:14px;">' +
             '<div style="font-weight:bold; color:#58a6ff; margin-bottom:8px;">🔊 Audio & Effects</div>' +
             '<button id="muteAudioBtn" style="' + btnCss + '">🔊 Sound: ON</button>' +
+            '<button id="discordLinkBtn" style="' + btnCss + ' margin-left:8px;">💬 Join Discord</button>' +
         '</div>' +
         '<div style="background:rgba(13,17,23,0.75); border:1px solid #30363d; border-radius:8px; padding:14px;">' +
             '<div style="font-weight:bold; color:#58a6ff; margin-bottom:8px;">💾 Save Management</div>' +
@@ -77,6 +78,11 @@
             setSettingsVisible(false);
         }
     });
+
+    const discordBtn = document.getElementById("discordLinkBtn");
+    discordBtn.onclick = function() {
+        window.open("https://discord.gg/WgGgwBnu5B", "_blank");
+    };
 
     window.gameMuted = localStorage.getItem("transmutersMuted") === "true";
     const muteBtn = document.getElementById("muteAudioBtn");
