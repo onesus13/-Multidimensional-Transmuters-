@@ -1,123 +1,136 @@
 (function() {
-    const tabBar = document.querySelector(".tab-bar");
-    if (!tabBar) return;
+    function ensureFlashTabAndPanel() {
+        const tabBar = document.querySelector(".tab-bar");
+        const tabMain = document.getElementById("tabBtnMain");
+        let tabFlash = document.getElementById("tabFlash");
 
-    const oldBtn = document.getElementById("tabFlash");
-    if (oldBtn) oldBtn.style.display = "none";
-    const oldPanel = document.getElementById("flashUpgradesPanel");
-    if (oldPanel) oldPanel.style.display = "none";
+        if (!tabFlash && tabBar) {
+            tabFlash = document.createElement("button");
+            tabFlash.id = "tabFlash";
+            tabFlash.className = "tab-btn";
+            tabFlash.textContent = "⚡ Flash Upgrades";
+            if (tabMain && tabMain.parentElement) {
+                tabMain.parentElement.insertBefore(tabFlash, tabMain.nextSibling);
+            } else {
+                tabBar.appendChild(tabFlash);
+            }
+        }
 
-    const flashTabBtn = document.createElement("button");
-    flashTabBtn.className = "tab-btn";
-    flashTabBtn.id = "flashUpgradesTabBtn";
-    flashTabBtn.innerText = "⚡ Flash Upgrades";
-    tabBar.appendChild(flashTabBtn);
-
-    const dimsEl = document.getElementById("dimensionsList") ? document.getElementById("dimensionsList") : document.getElementById("flashBtn");
-    const gameWrapper = dimsEl && dimsEl.closest(".panel") ? dimsEl.closest(".panel").parentElement : null;
-
-    const flashView = document.createElement("div");
-    flashView.id = "flashUpgradesView";
-    flashView.className = "panel";
-    flashView.style.display = "none";
-    flashView.style.maxWidth = "860px";
-    flashView.style.margin = "20px auto";
-
-    flashView.innerHTML =
-        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
-            '<h2 class="panel-header" style="margin:0;">⚡ Flash Core Upgrades (EP Matrix)</h2>' +
-            '<div style="font-size:13px; color:#8b949e;">Available Flash Cores: <strong id="upgCoresDisplay2" style="color:#58a6ff;">0</strong></div>' +
-        '</div>' +
-        '<div style="font-size:12px; color:#8b949e; margin-bottom:12px;">(Spending Cores lowers your passive Global Boost!)</div>' +
-        '<div id="flashUpgradesGrid2" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>';
-
-    if (gameWrapper && gameWrapper.parentElement) {
-        gameWrapper.parentElement.insertBefore(flashView, gameWrapper.nextSibling);
-    } else {
-        document.body.appendChild(flashView);
+        let panel = document.getElementById("flashUpgradesPanel");
+        if (!panel) {
+            const mainLayout = document.getElementById("mainLayout");
+            panel = document.createElement("div");
+            panel.id = "flashUpgradesPanel";
+            panel.className = "panel";
+            panel.style.display = "none";
+            panel.style.maxWidth = "960px";
+            panel.style.margin = "20px auto";
+            if (mainLayout && mainLayout.parentElement) {
+                mainLayout.parentElement.insertBefore(panel, mainLayout.nextSibling);
+            } else {
+                document.body.appendChild(panel);
+            }
+        }
+        return panel;
     }
 
-    function setFlashVisible(visible) {
-        if (gameWrapper) gameWrapper.style.display = visible ? "none" : "";
-        const settingsView = document.getElementById("settingsView");
-        const statsView = document.getElementById("statsView");
-        const achView = document.getElementById("achView");
-        if (visible && settingsView) settingsView.style.display = "none";
-        if (visible && statsView) statsView.style.display = "none";
-        if (visible && achView) achView.style.display = "none";
+    function renderFlashUpgrades() {
+        if (typeof initPrestigeState === "function") initPrestigeState();
+        const panel = ensureFlashTabAndPanel();
+        const cores = Number(game.flashCores) ? Number(game.flashCores) : 0;
+        const mult = typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1;
 
-        flashView.style.display = visible ? "block" : "none";
+        let html = '<div class="control-block" style="border-color:#00aaff; margin-bottom:12px;">' +
+            '<h2 style="color:#00aaff; margin:0 0 6px 0;">⚡ EP Matrix (Transmuter Flash Upgrades)</h2>' +
+            '<div style="margin-bottom:4px;">Unspent Flash Cores: <strong style="color:#ffd54f;">' + cores + '</strong> ' +
+            '(Passive Resonance: <strong style="color:#00ff99;">' + mult.toFixed(2) + 'x</strong>)</div>' +
+            '<div style="font-size:12px; color:#aaaaaa;">Tip: Spending Cores lowers your passive Resonance boost until you earn more!</div>' +
+            '</div>' +
+            '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:10px;">';
 
-        const allTabs = tabBar.querySelectorAll(".tab-btn");
-        for (let i = 0; i < allTabs.length; i++) {
-            allTabs.item(i).classList.remove("active");
+        if (Array.isArray(FLASH_UPGRADES)) {
+            FLASH_UPGRADES.forEach(function(upg) {
+                const owned = typeof hasFlashUpgrade === "function" && hasFlashUpgrade(upg.id);
+                const canAfford = !owned && cores >= upg.cost;
+                const borderCol = owned ? "#00ff88" : (canAfford ? "#00aaff" : "#333333");
+                const btnLabel = owned ? "OWNED" : ("Buy (" + upg.cost + " Core" + (upg.cost === 1 ? "" : "s") + ")");
+                const btnClass = owned ? "btn-green" : "btn-blue";
+
+                html += '<div class="control-block" style="border-color:' + borderCol + '; display:flex; flex-direction:column; justify-content:space-between;">' +
+                    '<div>' +
+                        '<div style="font-weight:bold; color:#ffffff; margin-bottom:4px;">' + upg.name + '</div>' +
+                        '<div style="font-size:13px; color:#cccccc; margin-bottom:10px;">' + upg.desc + '</div>' +
+                    '</div>' +
+                    '<button class="' + btnClass + '" style="width:100%;" ' +
+                        (owned || !canAfford ? 'disabled ' : '') +
+                        'onclick="buyFlashUpgrade(\'' + upg.id + '\')">' + btnLabel + '</button>' +
+                '</div>';
+            });
         }
-        if (visible) {
-            flashTabBtn.classList.add("active");
-            window.renderFlashUpgrades();
+
+        html += '</div>';
+        panel.innerHTML = html;
+    }
+
+    function updatePrestigeUI() {
+        if (typeof initPrestigeState === "function") initPrestigeState();
+        const cores = Number(game.flashCores) ? Number(game.flashCores) : 0;
+        const mult = typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1;
+
+        const coresEl = document.getElementById("flashCoresDisplay");
+        if (coresEl) coresEl.textContent = String(cores);
+
+        const multEl = document.getElementById("flashMultDisplay");
+        if (multEl) multEl.textContent = mult.toFixed(2);
+
+        const flashBtn = document.getElementById("flash-btn");
+        if (flashBtn) {
+            const ready = typeof canTransmuterFlash === "function" ? canTransmuterFlash() : false;
+            flashBtn.disabled = !ready;
+            if (ready) {
+                const gain = typeof calculateFlashCoreGain === "function" ? calculateFlashCoreGain() : 1;
+                flashBtn.textContent = "⚡ Transmuter Flash (+" + gain + " Core" + (gain === 1 ? "" : "s") + ")";
+            } else {
+                flashBtn.textContent = "⚡ Requires 1.79e308 Flux to Flash";
+            }
         }
     }
 
-    flashTabBtn.addEventListener("click", function(e) {
-        e.stopImmediatePropagation();
-        setFlashVisible(flashView.style.display !== "block");
-    });
+    function triggerTransmuterFlash() {
+        if (typeof initPrestigeState === "function") initPrestigeState();
+        if (typeof canTransmuterFlash === "function" && !canTransmuterFlash()) return;
 
-    tabBar.addEventListener("click", function(e) {
-        const btn = e.target.closest(".tab-btn");
-        if (btn && btn.id !== "flashUpgradesTabBtn") {
-            setFlashVisible(false);
+        const gain = typeof calculateFlashCoreGain === "function" ? calculateFlashCoreGain() : 1;
+        game.flashCores += gain;
+        game.totalFlashes += 1;
+
+        const fastStart = typeof hasFlashUpgrade === "function" && hasFlashUpgrade("u2");
+        game.flux = fastStart ? 10000 : 10;
+        game.tickspeedBought = 0;
+
+        if (Array.isArray(game.dimensions)) {
+            game.dimensions.forEach(function(dim, idx) {
+                dim.count = (idx === 0 && fastStart) ? 10 : 0;
+                dim.bought = (idx === 0 && fastStart) ? 10 : 0;
+                dim.mult = 1;
+                if (typeof dim.baseCost === "number") dim.cost = dim.baseCost;
+            });
         }
-    });
 
-    window.renderFlashUpgrades = function() {
-        const gridEl = document.getElementById("flashUpgradesGrid2");
-        const countEl = document.getElementById("upgCoresDisplay2");
-        if (!gridEl) return;
-
-        const cores = Number(game.flashCores) ? Number(game.flashCores) : 0;
-        if (countEl) countEl.innerText = formatNum(cores);
-
-        gridEl.innerHTML = "";
-        if (typeof FLASH_UPGRADES === "undefined") return;
-
-        FLASH_UPGRADES.forEach(function(upg) {
-            const bought = hasFlashUpgrade(upg.id);
-            const canAfford = cores >= upg.cost;
-            const disabledAttr = bought ? "disabled" : (!canAfford ? "disabled" : "");
-
-            const card = document.createElement("div");
-            card.style.margin = "0";
-            card.style.padding = "12px";
-            card.style.background = bought ? "rgba(63,185,80,0.12)" : "rgba(13,17,23,0.78)";
-            card.style.border = "1px solid " + (bought ? "#3fb950" : "#30363d");
-            card.style.borderRadius = "8px";
-            card.style.display = "flex";
-            card.style.flexDirection = "column";
-            card.style.justifyContent = "space-between";
-
-            card.innerHTML =
-                '<div>' +
-                    '<div style="font-weight:bold; color:' + (bought ? "#3fb950" : "#58a6ff") + '; margin-bottom:4px;">' + upg.name + '</div>' +
-                    '<div style="font-size:12px; color:#8b949e; margin-bottom:10px;">' + upg.desc + '</div>' +
-                '</div>' +
-                '<button ' + disabledAttr + ' onclick="buyFlashUpgrade(\'' + upg.id + '\')">' +
-                    (bought ? 'Owned' : 'Buy — ' + formatNum(upg.cost) + ' Cores') +
-                '</button>';
-
-            gridEl.appendChild(card);
-        });
-    };
-
-    let lastSnapshot = "";
-    setInterval(function() {
-        const cores = Number(game.flashCores) ? Number(game.flashCores) : 0;
-        const owned = Array.isArray(game.flashUpgrades) ? game.flashUpgrades.join(",") : "";
-        const mode = typeof window.getCurrentNotation === "function" ? window.getCurrentNotation() : "standard";
-        const snap = cores + "_" + owned + "_" + mode;
-        if (snap !== lastSnapshot) {
-            lastSnapshot = snap;
-            window.renderFlashUpgrades();
+        if (typeof window.spawnBulletComment === "function") {
+            window.spawnBulletComment("⚡ TRANSMUTER FLASH! +" + gain + " Core" + (gain === 1 ? "" : "s") + "!");
         }
-    }, 150);
+
+        if (typeof saveGame === "function") saveGame();
+        updatePrestigeUI();
+        renderFlashUpgrades();
+    }
+
+    ensureFlashTabAndPanel();
+    window.renderFlashUpgrades = renderFlashUpgrades;
+    window.updatePrestigeUI = updatePrestigeUI;
+    window.triggerTransmuterFlash = triggerTransmuterFlash;
+
+    updatePrestigeUI();
+    setInterval(updatePrestigeUI, 150);
 })();

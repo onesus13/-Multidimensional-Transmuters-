@@ -12,6 +12,17 @@
     };
 
     window.formatNum = function(num) {
+        if (typeof window.isDrunkChallengeActive === "function" && window.isDrunkChallengeActive()) {
+    const units = new Array("bps", "Kbps", "Mbps", "Gbps", "Tbps", "Pbps", "Ebps", "Zbps", "Ybps", "Rbps", "Qbps");
+    const unit = units.at(Math.floor(Math.random() * units.length));
+    const val = (Math.random() * 998.99 + 1).toFixed(2);
+    const useSci = Math.random() < 0.35;
+    if (useSci) {
+        const exp = Math.floor(Math.random() * 999) + 1;
+        return (Math.random() * 8.99 + 1).toFixed(2) + "e" + exp + " " + unit;
+    }
+    return val + " " + unit;
+}
         if (!Number.isFinite(num)) {
         if (currentNotation === "pain") return "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
         if (currentNotation === "something") {

@@ -169,6 +169,7 @@
         .btn-orange:hover:not(:disabled) { background: #f0883e; } 
 
         .tab-bar {
+            flex-wrap: wrap;
             width: 100%;
             max-width: 960px;
             display: flex;
@@ -198,7 +199,7 @@
     </style> 
 </head> 
 <body> 
- 
+
 <div class="tab-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
     <div style="display: flex; gap: 10px;">
         <button id="tabMainBtn" class="tab-btn active" onclick="switchTab('main')">Transmuters</button>
@@ -281,8 +282,7 @@ button>
                     Flash Cores: <strong id="flashCoresDisplay" style="color: #3fb950;">0</strong>
                     (Global Boost: <strong style="color: #58a6ff;">x<span id="flashMultDisplay">1.00</span></strong>)
                 </div>
-                <button id="flashBtn" class="btn-blue" style="width: 100%;" onclick="triggerTransmuterFlash()" disabled>
-                    ⚡ Requires 10.00M Flux to Flash
+                <button id="flash-btn" onclick="performTransmuterFlash()">⚡ Transmuter Flash (Req: 1.79e308 Flux)</button>
                 </button>
             </div> 
         </div> 
@@ -558,9 +558,12 @@ const titleEl = document.getElementById("gameTitle");
 <script src="js/settings.js"></script>
 <script src="js/stats.js"></script>
 <script src="js/balance.js"></script>
-<script src="js/ui-polish.js"></script>
 <script src="js/flash/flash-ui.js"></script>
 <script src="js/bullets.js"></script>
 <script src="js/infinity-bar.js"></script>
+<script src="js/challenges.js"></script>
+<script src="js/achievements.js"></script>
+<script src="js/changelog.js"></script>
+<script src="js/ui-polish.js"></script>
 </body>
 </html>

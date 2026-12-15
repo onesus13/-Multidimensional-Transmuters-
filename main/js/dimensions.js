@@ -51,8 +51,7 @@
     flashOverlay.style.opacity = "0";
     flashOverlay.style.transition = "opacity 0.6s ease-in-out";
     flashOverlay.style.background =
-        "radial-gradient(circle, rgba(248,81,73,0.18) 0%, rgba(163,113,247,0.52) 100%), " +
-        "url('assets/lobotomy.jpg') center center / contain no-repeat, #0d1117";
+        "radial-gradient(circle, rgba(248,81,73,0.18) 0%, rgba(163,113,247,0.52) 100%), " 
     document.body.appendChild(flashOverlay);
 
 
