@@ -481,6 +481,7 @@ const titleEl = document.getElementById("gameTitle");
     }
 
     function updateUI() {
+            if (!ui.fps && typeof buildUI === "function") buildUI();
         const tickMult = getTickMultiplier();
         const flashMult = getFlashMultiplier();
         const dim1 = game.dimensions.at(0);
@@ -525,7 +526,7 @@ const titleEl = document.getElementById("gameTitle");
     setInterval(function() {
         const dt = 0.05;
         const tickMult = getTickMultiplier();
-        const flashMult = getFlashMultiplier();
+       const flashMult = typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1;
 
       for (let i = 1; i < game.dimensions.length; i++) {
             const higherDim = game.dimensions.at(i);
@@ -559,5 +560,7 @@ const titleEl = document.getElementById("gameTitle");
 <script src="js/balance.js"></script>
 <script src="js/ui-polish.js"></script>
 <script src="js/flash/flash-ui.js"></script>
+<script src="js/bullets.js"></script>
+<script src="js/infinity-bar.js"></script>
 </body>
 </html>

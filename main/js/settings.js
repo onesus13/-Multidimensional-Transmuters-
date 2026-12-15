@@ -29,7 +29,12 @@
         '<div style="background:rgba(13,17,23,0.75); border:1px solid #30363d; border-radius:8px; padding:14px; margin-bottom:14px;">' +
             '<div style="font-weight:bold; color:#58a6ff; margin-bottom:8px;">🔊 Audio & Effects</div>' +
             '<button id="muteAudioBtn" style="' + btnCss + '">🔊 Sound: ON</button>' +
-            '<button id="discordLinkBtn" style="' + btnCss + ' margin-left:8px;">💬 Join Discord</button>' +
+                    '<div style="margin-top:14px; padding:12px 14px; background:rgba(88,101,242,0.12); border:1px solid #5865F2; border-radius:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+            '<div>' +
+                '<div style="font-weight:bold; color:#79c0ff; font-size:13px;">💬 Official Discord Community</div>' +
+                '<div style="font-size:11px; color:#8b949e;">Report bugs for a TEMPFIX, flex Run Summaries & submit bullet quotes!</div>' +
+            '</div>' +
+            '<button id="discordLinkBtn" style="background:#5865F2; color:#ffffff; border:1px solid #7289da; padding:7px 14px; border-radius:6px; font-weight:bold; font-size:12px; cursor:pointer;">Join Discord ↗</button>' +
         '</div>' +
         '<div style="background:rgba(13,17,23,0.75); border:1px solid #30363d; border-radius:8px; padding:14px;">' +
             '<div style="font-weight:bold; color:#58a6ff; margin-bottom:8px;">💾 Save Management</div>' +
@@ -65,6 +70,8 @@
             allTabs.item(i).classList.remove("active");
         }
         if (visible) settingsTabBtn.classList.add("active");
+        const flashView = document.getElementById("flashUpgradesView");
+if (visible && flashView) flashView.style.display = "none";
     }
 
     settingsTabBtn.addEventListener("click", function(e) {
@@ -79,10 +86,6 @@
         }
     });
 
-    const discordBtn = document.getElementById("discordLinkBtn");
-    discordBtn.onclick = function() {
-        window.open("https://discord.gg/WgGgwBnu5B", "_blank");
-    };
 
     window.gameMuted = localStorage.getItem("transmutersMuted") === "true";
     const muteBtn = document.getElementById("muteAudioBtn");

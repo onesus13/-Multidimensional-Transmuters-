@@ -2,24 +2,20 @@
     const tabBar = document.querySelector(".tab-bar");
     if (!tabBar) return;
 
-    // 1. Hide legacy HTML button & panel so they never interfere
     const oldBtn = document.getElementById("tabFlash");
     if (oldBtn) oldBtn.style.display = "none";
     const oldPanel = document.getElementById("flashUpgradesPanel");
     if (oldPanel) oldPanel.style.display = "none";
 
-    // 2. Create fresh native tab button (identical to settings.js!)
     const flashTabBtn = document.createElement("button");
     flashTabBtn.className = "tab-btn";
     flashTabBtn.id = "flashUpgradesTabBtn";
     flashTabBtn.innerText = "⚡ Flash Upgrades";
     tabBar.appendChild(flashTabBtn);
 
-    // 3. Find main gameplay wrapper (identical to settings.js!)
     const dimsEl = document.getElementById("dimensionsList") ? document.getElementById("dimensionsList") : document.getElementById("flashBtn");
     const gameWrapper = dimsEl && dimsEl.closest(".panel") ? dimsEl.closest(".panel").parentElement : null;
 
-    // 4. Build standalone .panel container right next to settingsView & statsView
     const flashView = document.createElement("div");
     flashView.id = "flashUpgradesView";
     flashView.className = "panel";
@@ -41,7 +37,6 @@
         document.body.appendChild(flashView);
     }
 
-    // 5. Exact same visibility toggle as settings.js!
     function setFlashVisible(visible) {
         if (gameWrapper) gameWrapper.style.display = visible ? "none" : "";
         const settingsView = document.getElementById("settingsView");
@@ -71,11 +66,10 @@
     tabBar.addEventListener("click", function(e) {
         const btn = e.target.closest(".tab-btn");
         if (btn && btn.id !== "flashUpgradesTabBtn") {
-            flashView.style.display = "none";
+            setFlashVisible(false);
         }
     });
 
-    // 6. Render & live-update upgrade cards
     window.renderFlashUpgrades = function() {
         const gridEl = document.getElementById("flashUpgradesGrid2");
         const countEl = document.getElementById("upgCoresDisplay2");

@@ -61,6 +61,8 @@
             allTabs.item(i).classList.remove("active");
         }
         if (visible) statsTabBtn.classList.add("active");
+        const flashView = document.getElementById("flashUpgradesView");
+if (visible && flashView) flashView.style.display = "none";
     }
 
     statsTabBtn.onclick = function() {
