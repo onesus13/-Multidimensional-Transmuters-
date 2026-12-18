@@ -4,202 +4,9 @@
     <meta charset="UTF-8"> 
     <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
     <title>|Multidimensional Transmuters| v1.0</title> 
-    <style> 
-        * { box-sizing: border-box; } 
-        body { 
-            background-color: #0d1117; 
-            color: #e6edf3; 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            margin: 0; 
-            padding: 20px; 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            min-height: 100vh; 
-        } 
- 
-        .top-bar { 
-            width: 100%; 
-            max-width: 960px; 
-            background: #161b22; 
-            border: 1px solid #30363d; 
-            border-radius: 10px; 
-            padding: 16px 24px; 
-            margin-bottom: 18px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            flex-wrap: wrap; 
-            gap: 12px; 
-        } 
-        .game-title { 
-            margin: 0; 
-            font-size: 20px; 
-            font-family: Consolas, monospace; 
-            color: #58a6ff; 
-            cursor: pointer; 
-            user-select: none; 
-            transition: color 0.2s; 
-        } 
-        .hex-badge { 
-            display: none; 
-            font-family: Consolas, monospace; 
-            font-size: 12px; 
-            padding: 3px 8px; 
-            border-radius: 5px; 
-            background: #0d1117; 
-            border: 1px solid #30363d; 
-            margin-left: 8px; 
-            vertical-align: middle; 
-        } 
-        .hex-badge.visible { display: inline-block; } 
- 
-        .resource-box { text-align: right; } 
-        .flux-amount { 
-            font-size: 26px; 
-            font-weight: bold; 
-            color: #3fb950; 
-        } 
-        .flux-rate { 
-            font-size: 13px; 
-            color: #8b949e; 
-        } 
- 
-        .main-layout { 
-            width: 100%; 
-            max-width: 960px; 
-            display: grid; 
-            grid-template-columns: 1.2fr 1fr; 
-            gap: 18px; 
-            align-items: start; 
-        } 
-        @media (max-width: 720px) { 
-            .main-layout { grid-template-columns: 1fr; } 
-        } 
- 
-        .panel { 
-            background: #161b22; 
-            border: 1px solid #30363d; 
-            border-radius: 10px; 
-            padding: 20px; 
-        } 
-        .panel-header { 
-            font-size: 15px; 
-            font-weight: bold; 
-            color: #8b949e; 
-            text-transform: uppercase; 
-            letter-spacing: 0.8px; 
-            border-bottom: 1px solid #30363d; 
-            padding-bottom: 10px; 
-            margin: 0 0 16px; 
-        } 
- 
-        .dim-card { 
-            background: #21262d; 
-            border: 1px solid #30363d; 
-            border-radius: 8px; 
-            padding: 14px; 
-            margin-bottom: 12px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            gap: 10px; 
-        } 
-        .dim-card:last-child { margin-bottom: 0; } 
-        .dim-name { 
-            font-weight: bold; 
-            font-size: 15px; 
-            margin-bottom: 4px; 
-        } 
-        .dim-mult { color: #58a6ff; } 
-        .dim-stats { font-size: 13px; color: #8b949e; } 
-        .dim-buttons { display: flex; gap: 6px; } 
- 
-        .control-block { 
-            background: #21262d; 
-            border: 1px solid #30363d; 
-            border-radius: 8px; 
-            padding: 14px; 
-            margin-bottom: 14px; 
-        } 
-        .control-title { 
-            font-weight: bold; 
-            font-size: 14px; 
-            margin-bottom: 6px; 
-            color: #e6edf3; 
-        } 
-        .control-desc { 
-            font-size: 12px; 
-            color: #8b949e; 
-            margin-bottom: 12px; 
-        } 
-        .auto-row { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            padding: 8px 0; 
-            border-top: 1px solid #30363d; 
-            font-size: 13px; 
-        } 
-        .auto-row:first-of-type { border-top: none; }                      
- 
-            .button { 
-            background: #238636; 
-            color: #ffffff; 
-            border: 1px solid rgba(240, 246, 252, 0.1); 
-            padding: 8px 12px; 
-            font-size: 13px; 
-            font-weight: 600; 
-            border-radius: 6px; 
-            cursor: pointer; 
-            transition: background 0.15s; 
-        } 
-        button:hover:not(:disabled) { background: #2ea043; } 
-        button:disabled { 
-            background: #161b22; 
-            color: #484f58; 
-            border-color: #30363d; 
-            cursor: not-allowed; 
-        } 
-        .btn-blue { background: #1f6feb; } 
-        .btn-blue:hover:not(:disabled) { background: #388bfd; } 
-        .btn-purple { background: #8957e5; } 
-        .btn-purple:hover:not(:disabled) { background: #a371f7; } 
-        .btn-orange { background: #d29922; color: #0d1117; } 
-        .btn-orange:hover:not(:disabled) { background: #f0883e; } 
-
-        .tab-bar {
-            flex-wrap: wrap;
-            width: 100%;
-            max-width: 960px;
-            display: flex;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-        .tab-btn {
-            background: linear-gradient(135deg, #161b22 0%, #21262d 100%);
-            color: #8b949e;
-            border: 1px solid #30363d;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .tab-btn:hover {
-            color: #ffffff;
-            border-color: var(--accent-color, #58a6ff);
-        }
-        .tab-btn.active {
-            background: linear-gradient(135deg, var(--bntn-primary, #1f6feb) 0%, var(--accent-color, #58a6ff) 100%);
-            color: #ffffff;
-            border-color: var(--accent-color, #58a6ff);
-            box-shadow: 0 0 12px rgba(88, 166, 255, 0.35);
-        }
-    </style> 
+    <link rel="stylesheet" href="css/style.css">
 </head> 
 <body> 
-
 <div class="tab-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
     <div style="display: flex; gap: 10px;">
         <button id="tabMainBtn" class="tab-btn active" onclick="switchTab('main')">Transmuters</button>
@@ -223,8 +30,7 @@ badge">#58A6FF</span>
         </div> 
         <div class="resource-box"> 
             <div class="flux-amount"><span id="fluxDisplay">10</span> Flux</div> 
-            <div class="flux-rate">Transmuting: <span id="fpsDisplay">0.0</span> Flux / sec</
-div> 
+            <div class="flux-rate">Transmuting: <span id="fpsDisplay">0.0</span> Flux / sec </div> 
         </div> 
     </div> 
  
@@ -282,55 +88,72 @@ button>
                     Flash Cores: <strong id="flashCoresDisplay" style="color: #3fb950;">0</strong>
                     (Global Boost: <strong style="color: #58a6ff;">x<span id="flashMultDisplay">1.00</span></strong>)
                 </div>
-                <button id="flash-btn" onclick="performTransmuterFlash()">⚡ Transmuter Flash (Req: 1.79e308 Flux)</button>
+                <button id="flash-btn" onclick="performTransmuterFlash()">⚡ Transmuter Flash (Req: 7.00e777 Flux)</button>
                 </button>
             </div> 
-        </div> 
- 
-    </div> 
-    <div class="tab-bar" style="justify-content: space-between;">
-        
-    </div>
-<script> 
-    const SUFFIXES = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc"]; 
-    const GAME_PALETTE = [ 
-        { hex: "#58A6FF", name: "Transmuter Blue" }, 
-        { hex: "#3FB950", name: "Flux Green" }, 
-        { hex: "#A371F7", name: "Tickspeed Violet" }, 
-        { hex: "#F0883E", name: "Automator Amber" }, 
-        { hex: "#F85149", name: "Reset Crimson" }, 
-        { hex: "#E6EDF3", name: "Core White" } 
-    ]; 
-    let lastHexIndex = 0; 
- 
-    function getDefaultState() { 
-        return { 
-            flux: 10, 
-            tickspeedBought: 0, 
-            tickspeedCost: 1000, 
-            autoDims: false, 
-            autoTick: false, 
-            dimensions: [ 
-                { name: "Tier 1 Transmuter", count: 0, bought: 0, cost: 10, costMult: 1.5, mult: 1 }, 
-                { name: "Tier 2 Transmuter", count: 0, bought: 0, cost: 100, costMult: 2.2, mult: 1 }, 
-                { name: "Tier 3 Transmuter", count: 0, bought: 0, cost: 10000, costMult: 3.5, mult: 
-1 } 
-            ] 
-        }; 
-    } 
- 
-    let game = loadGame(); 
-    const ui = { dims: [] }; 
-    function triggerHexEasterEgg() { 
-        let nextIndex = Math.floor(Math.random() * GAME_PALETTE.length); 
-        if (typeof initPrestigeState === "function") initPrestigeState();
-        if (nextIndex === lastHexIndex) { 
-            nextIndex = (nextIndex + 1) % GAME_PALETTE.length; 
-        } 
-        lastHexIndex = nextIndex; 
-const chosen = GAME_PALETTE.at(nextIndex);
+        </div>
+<script src="js/break_infinity.min.js"></script>
+<script>
+    const SUFFIXES = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc"];
+    const LIMIT_777 = new Decimal("7e777");
+    const GAME_PALETTE = [
+        { hex: "#58A6FF", name: "Transmuter Blue" },
+        { hex: "#3FB950", name: "Flux Green" },
+        { hex: "#A371F7", name: "Tickspeed Violet" },
+        { hex: "#F0883E", name: "Automator Amber" },
+        { hex: "#F85149", name: "Reset Crimson" },
+        { hex: "#E6EDF3", name: "Core White" }
+    ];
+    let lastHexIndex = 0;
 
-const titleEl = document.getElementById("gameTitle");
+    function D(val) {
+        return val instanceof Decimal ? val : new Decimal(val ?? 0);
+    }
+
+    function hydrateGameDecimals(state) {
+        state.flux = D(state.flux ?? 10);
+        state.tickspeedBought = Number(state.tickspeedBought) || 0;
+        state.tickspeedCost = D(state.tickspeedCost ?? 1000);
+        if (!Array.isArray(state.dimensions)) {
+            state.dimensions = getDefaultState().dimensions;
+        }
+        state.dimensions.forEach(function(dim) {
+            dim.count = D(dim.count ?? 0);
+            dim.bought = Number(dim.bought) || 0;
+            dim.cost = D(dim.cost ?? 10);
+            dim.mult = D(dim.mult ?? 1);
+        });
+        return state;
+    }
+
+    function getDefaultState() {
+        return {
+            flux: new Decimal(10),
+            tickspeedBought: 0,
+            tickspeedCost: new Decimal(1000),
+            autoDims: false,
+            autoTick: false,
+            dimensions: [
+                { name: "Tier 1 Transmuter", count: new Decimal(0), bought: 0, cost: new Decimal(10), costMult: 1.5, mult: new Decimal(1) },
+                { name: "Tier 2 Transmuter", count: new Decimal(0), bought: 0, cost: new Decimal(100), costMult: 2.2, mult: new Decimal(1) },
+                { name: "Tier 3 Transmuter", count: new Decimal(0), bought: 0, cost: new Decimal(10000), costMult: 3.5, mult: new Decimal(1) }
+            ]
+        };
+    }
+
+    var game = loadGame();
+    const ui = { dims: [] };
+
+    function triggerHexEasterEgg() {
+        let nextIndex = Math.floor(Math.random() * GAME_PALETTE.length);
+        if (typeof initPrestigeState === "function") initPrestigeState();
+        if (nextIndex === lastHexIndex) {
+            nextIndex = (nextIndex + 1) % GAME_PALETTE.length;
+        }
+        lastHexIndex = nextIndex;
+        const chosen = GAME_PALETTE[nextIndex];
+
+        const titleEl = document.getElementById("gameTitle");
         const badgeEl = document.getElementById("hexBadge");
 
         titleEl.style.color = chosen.hex;
@@ -341,11 +164,16 @@ const titleEl = document.getElementById("gameTitle");
     }
 
     function formatNum(num) {
-        if (!Number.isFinite(num)) return "∞ INFINITY"
-        if (num < 1000) return Math.floor(num).toString();
-        const tier = Math.floor(Math.log10(num) / 3);
-        if (tier >= SUFFIXES.length) return num.toExponential(2);
-        return (num / Math.pow(1000, tier)).toFixed(2) + SUFFIXES.at(tier);
+        const d = D(num);
+        if (d.exponent >= 9e15) return "∞ INFINITY";
+        if (d.lt(1000)) return Math.floor(d.toNumber()).toString();
+        const tier = Math.floor(d.log10() / 3);
+        if (tier >= SUFFIXES.length) {
+            const exp = Math.floor(d.log10());
+            const mant = d.mantissa * Math.pow(10, d.exponent - exp);
+            return mant.toFixed(2) + "e" + exp;
+        }
+        return (d.toNumber() / Math.pow(1000, tier)).toFixed(2) + SUFFIXES[tier];
     }
 
     const GAME_THEMES = {
@@ -437,36 +265,50 @@ const titleEl = document.getElementById("gameTitle");
         });
     }
 
-    function manualTransmute() {
-        game.flux += 1;
-        updateUI();
-    }
+   function manualTransmute() {
+    const clickMult = typeof getChallengeManualMultiplier === "function" ? getChallengeManualMultiplier() : 1;
+    game.flux = D(game.flux).add(clickMult);
+    updateUI();
+}
 
     function buyDim(index, until10) {
-        const dim = game.dimensions.at(index);
-        if (!dim) return;
-        const purchases = until10 ? (10 - (dim.bought % 10)) : 1;
+    if (typeof isTierSealedByChallenge === "function" && isTierSealedByChallenge(index)) return;
+    const dim = game.dimensions[index];
+    if (!dim) return;
+    dim.cost = D(dim.cost);
+    dim.count = D(dim.count);
+    dim.mult = D(dim.mult);
+    game.flux = D(game.flux);
 
-        for (let i = 0; i < purchases; i++) {
-            if (game.flux < dim.cost) break;
-            game.flux -= dim.cost;
-            dim.count += 1;
-            dim.bought += 1;
-            dim.cost = Math.floor(dim.cost * dim.costMult);
-            if (dim.bought % 10 === 0) {
-                dim.mult *= 2;
-                const logScale = 1 + (0.08 * Math.log2(dim.bought));
-                dim.costMult = Number((dim.costMult * logScale).toFixed(3));
-            }
+    const purchases = until10 ? (10 - (dim.bought % 10)) : 1;
+    const buyTenMult = typeof getChallengeBuyTenMultiplier === "function" ? getChallengeBuyTenMultiplier() : 2;
+    let hitTen = false;
+
+    for (let i = 0; i < purchases; i++) {
+        if (game.flux.lt(dim.cost)) break;
+        game.flux = game.flux.sub(dim.cost);
+        dim.count = dim.count.add(1);
+        dim.bought += 1;
+        dim.cost = dim.cost.mul(dim.costMult);
+        if (dim.bought % 10 === 0) {
+            hitTen = true;
+            dim.mult = dim.mult.mul(buyTenMult);
+            const logScale = 1 + (0.08 * Math.log2(dim.bought));
+            dim.costMult = Number((dim.costMult * logScale).toFixed(3));
         }
-        updateUI();
     }
+    if (typeof onChallengePurchase === "function") onChallengePurchase(index, hitTen);
+    updateUI();
+}
 
     function buyTickspeed() {
-        if (game.flux < game.tickspeedCost) return;
-        game.flux -= game.tickspeedCost;
+        if (typeof hasChallengeModifier === "function" && hasChallengeModifier("c1")) return;
+        game.flux = D(game.flux);
+        game.tickspeedCost = D(game.tickspeedCost);
+        if (game.flux.lt(game.tickspeedCost)) return;
+        game.flux = game.flux.sub(game.tickspeedCost);
         game.tickspeedBought += 1;
-        game.tickspeedCost = Math.floor(game.tickspeedCost * 10);
+        game.tickspeedCost = game.tickspeedCost.mul(10);
         updateUI();
     }
 
@@ -477,21 +319,38 @@ const titleEl = document.getElementById("gameTitle");
     }
 
     function getTickMultiplier() {
-        return Math.pow(1.15, game.tickspeedBought);
-    }
+    const chTick = typeof getChallengeTickspeedMultiplier === "function" ? getChallengeTickspeedMultiplier() : 1;
+    const raw = new Decimal(1.15).pow(game.tickspeedBought).mul(chTick);
+    return typeof applyTickspeedCap === "function" ? applyTickspeedCap(raw) : raw;
+}
 
     function updateUI() {
-            if (!ui.fps && typeof buildUI === "function") buildUI();
+        const lagMs = typeof getChallengeUiLagMs === "function" ? getChallengeUiLagMs() : 0;
+if (lagMs > 0) {
+    const now = Date.now();
+    if (window._lastLagUi && (now - window._lastLagUi) < lagMs) return;
+    window._lastLagUi = now;
+}
+        if (!ui.fps && typeof buildUI === "function") buildUI();
+        hydrateGameDecimals(game);
+
+        const isBroken = Boolean(game.infinityBroken) || (Array.isArray(game.flashUpgrades) && game.flashUpgrades.includes("u5"));
+        if (!isBroken && game.flux.gt(LIMIT_777)) {
+            game.flux = new Decimal(LIMIT_777);
+        }
+
         const tickMult = getTickMultiplier();
-        const flashMult = getFlashMultiplier();
-        const dim1 = game.dimensions.at(0);
-        const fps = dim1.count * dim1.mult * tickMult * flashMult;
+        const flashMult = D(typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1);
+        const oemMult = D(typeof window.getOemGlobalMultiplier === "function" ? window.getOemGlobalMultiplier() : 1);
+        const dim1 = game.dimensions[0];
+        const fps = dim1.count.mul(dim1.mult).mul(tickMult).mul(flashMult).mul(oemMult);
 
         ui.flux.innerText = formatNum(game.flux);
         ui.fps.innerText = formatNum(fps);
-        ui.tickMult.innerText = tickMult < 100 ? tickMult.toFixed(2) : formatNum(tickMult);
+        ui.tickMult.innerText = tickMult.lt(100) ? tickMult.toNumber().toFixed(2) : formatNum(tickMult);
         ui.tickCost.innerText = formatNum(game.tickspeedCost);
-        ui.buyTickBtn.disabled = game.flux < game.tickspeedCost;
+        const c1Capped = typeof hasChallengeModifier === "function" && hasChallengeModifier("c1");
+        ui.buyTickBtn.disabled = c1Capped || game.flux.lt(game.tickspeedCost);
 
         ui.autoDimBtn.innerText = game.autoDims ? "ON" : "OFF";
         ui.autoDimBtn.style.background = game.autoDims ? "#238636" : "#d29922";
@@ -502,16 +361,18 @@ const titleEl = document.getElementById("gameTitle");
         ui.autoTickBtn.style.color = game.autoTick ? "#ffffff" : "#0d1117";
 
         game.dimensions.forEach(function(dim, i) {
-            const el = ui.dims.at(i);
+                    game.dimensions.forEach(function(dim, i) {
+            const el = ui.dims[i];
+            if (!el) return;
+            const sealed = typeof isTierSealedByChallenge === "function" && isTierSealedByChallenge(i);
             el.mult.innerText = formatNum(dim.mult);
             el.count.innerText = formatNum(dim.count);
             el.bought.innerText = formatNum(dim.bought);
             el.cost.innerText = formatNum(dim.cost);
-            el.btn1.disabled = game.flux < dim.cost;
-            el.btn10.disabled = game.flux < dim.cost;
-            
+            el.btn1.disabled = sealed || game.flux.lt(dim.cost);
+            el.btn10.disabled = sealed || game.flux.lt(dim.cost);
         });
-    }
+    })};
 
     function saveGame() {
         localStorage.setItem("transmutersV1Save", JSON.stringify(game));
@@ -520,30 +381,45 @@ const titleEl = document.getElementById("gameTitle");
     function loadGame() {
         const raw = localStorage.getItem("transmutersV1Save");
         if (!raw) return getDefaultState();
-        try { return JSON.parse(raw); } catch (e) { return getDefaultState(); }
+        try {
+            return hydrateGameDecimals(JSON.parse(raw));
+        } catch (e) {
+            return getDefaultState();
+        }
     }
 
     setInterval(function() {
+        hydrateGameDecimals(game);
         const dt = 0.05;
         const tickMult = getTickMultiplier();
-       const flashMult = typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1;
+        const flashMult = D(typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1);
+        const oemMult = D(typeof window.getOemGlobalMultiplier === "function" ? window.getOemGlobalMultiplier() : 1);
 
-      for (let i = 1; i < game.dimensions.length; i++) {
-            const higherDim = game.dimensions.at(i);
-            const cascadeFactor = 0.25 / Math.pow(i, 1.35);
-            game.dimensions.at(i - 1).count += (higherDim.count * higherDim.mult * tickMult * flashMult * cascadeFactor) * dt;
+        for (let i = 1; i < game.dimensions.length; i++) {
+            const higherDim = game.dimensions[i];
+            const cascadeFactor = (0.25 / Math.pow(i, 1.35)) * dt;
+            const prod = higherDim.count.mul(higherDim.mult).mul(tickMult).mul(flashMult).mul(oemMult).mul(cascadeFactor);
+            game.dimensions[i - 1].count = game.dimensions[i - 1].count.add(prod);
         }
 
-        const dim1 = game.dimensions.at(0);
-        game.flux += (dim1.count * dim1.mult * tickMult * flashMult) * dt;
+        const dim1 = game.dimensions[0];
+        const fluxGain = dim1.count.mul(dim1.mult).mul(tickMult).mul(flashMult).mul(oemMult).mul(dt);
+        game.flux = game.flux.add(fluxGain);
+
+        const isBroken = Boolean(game.infinityBroken) || (Array.isArray(game.flashUpgrades) && game.flashUpgrades.includes("u5"));
+        if (!isBroken && game.flux.gt(LIMIT_777)) {
+            game.flux = new Decimal(LIMIT_777);
+        }
+
         updateUI();
     }, 50);
 
     setInterval(function() {
-        if (game.autoTick && game.flux >= game.tickspeedCost) buyTickspeed();
+        hydrateGameDecimals(game);
+        if (game.autoTick && game.flux.gte(game.tickspeedCost)) buyTickspeed();
         if (game.autoDims) {
             for (let i = game.dimensions.length - 1; i >= 0; i--) {
-                if (game.flux >= game.dimensions.at(i).cost) buyDim(i, false);
+                if (game.flux.gte(game.dimensions[i].cost)) buyDim(i, false);
             }
         }
     }, 250);
@@ -557,6 +433,7 @@ const titleEl = document.getElementById("gameTitle");
 <script src="js/bignum.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/ui-polish.js"></script>
 <script src="js/balance.js"></script>
 <script src="js/flash/flash-ui.js"></script>
 <script src="js/bullets.js"></script>
@@ -564,6 +441,7 @@ const titleEl = document.getElementById("gameTitle");
 <script src="js/challenges.js"></script>
 <script src="js/achievements.js"></script>
 <script src="js/changelog.js"></script>
-<script src="js/ui-polish.js"></script>
+<script src="js/customize.js"></script>
+<script src="js/oem.js"></script>
 </body>
 </html>

@@ -2,81 +2,88 @@
     const origFormatNum = window.formatNum;
     let currentNotation = localStorage.getItem("transmutersNotation") ? localStorage.getItem("transmutersNotation") : "standard";
 
-        window.getCurrentNotation = function() {
+    window.getCurrentNotation = function() {
         return currentNotation;
     };
+
     window.setNotation = function(mode) {
         currentNotation = mode;
         localStorage.setItem("transmutersNotation", mode);
         if (typeof window.updateUI === "function") window.updateUI();
     };
 
+    function formatSciDecimal(d) {
+        if (d.mantissa === 0) return "0";
+        const exp = Math.floor(d.log10());
+        const mant = d.mantissa * Math.pow(10, d.exponent - exp);
+        return mant.toFixed(2) + "e" + exp;
+    }
+
     window.formatNum = function(num) {
         if (typeof window.isDrunkChallengeActive === "function" && window.isDrunkChallengeActive()) {
-    const units = new Array("bps", "Kbps", "Mbps", "Gbps", "Tbps", "Pbps", "Ebps", "Zbps", "Ybps", "Rbps", "Qbps");
-    const unit = units.at(Math.floor(Math.random() * units.length));
-    const val = (Math.random() * 998.99 + 1).toFixed(2);
-    const useSci = Math.random() < 0.35;
-    if (useSci) {
-        const exp = Math.floor(Math.random() * 999) + 1;
-        return (Math.random() * 8.99 + 1).toFixed(2) + "e" + exp + " " + unit;
-    }
-    return val + " " + unit;
-}
-        if (!Number.isFinite(num)) {
-        if (currentNotation === "pain") return "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
-        if (currentNotation === "something") {
-            return "something";
+            const units = ["bps", "Kbps", "Mbps", "Gbps", "Tbps", "Pbps", "Ebps", "Zbps", "Ybps", "Rbps", "Qbps"];
+            const unit = units[Math.floor(Math.random() * units.length)];
+            const val = (Math.random() * 998.99 + 1).toFixed(2);
+            if (Math.random() < 0.35) {
+                const exp = Math.floor(Math.random() * 999) + 1;
+                return (Math.random() * 8.99 + 1).toFixed(2) + "e" + exp + " " + unit;
+            }
+            return val + " " + unit;
         }
+
+        const d = num instanceof Decimal ? num : new Decimal(num ?? 0);
+        const isInfinite = d.exponent >= 9e15 || Number.isNaN(d.mantissa);
+
+        if (isInfinite) {
+            if (currentNotation === "pain") return "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+            if (currentNotation === "something") return "something";
             if (currentNotation === "binary") return "111111111111111111111111";
             return "∞ INFINITY";
         }
-if (currentNotation === "something") {
-             if (Number(num) === 0) return "nothing";
-            return "something";
-        }
+
         if (currentNotation === "something") {
-            return "something";
+            return d.eq(0) ? "nothing" : "something";
         }
 
         if (currentNotation === "pain") {
-            if (num <= 1) return "A";
-            const screamLength = Math.min(40, Math.max(1, Math.floor(Math.log10(num) * 1.5) + 1));
+            if (d.lte(1)) return "A";
+            const screamLength = Math.min(40, Math.max(1, Math.floor(d.log10() * 1.5) + 1));
             return "A".repeat(screamLength);
         }
 
         if (currentNotation === "binary") {
-            if (num < 1048576) {
-                return Math.floor(num).toString(2);
+            if (d.lt(1048576)) {
+                return Math.floor(d.toNumber()).toString(2);
             }
-            const exp2 = Math.floor(Math.log2(num));
-            const mantissa = (num / Math.pow(2, exp2)).toFixed(2);
+            const exp2 = Math.floor(d.log10() / Math.log10(2));
+            const frac = (d.log10() / Math.log10(2)) - exp2;
+            const mantissa = Math.pow(2, frac).toFixed(2);
             return mantissa + "×10^" + exp2.toString(2);
         }
 
-        if (num < 1000) return Math.floor(num).toString();
+        if (d.lt(1000)) return Math.floor(d.toNumber()).toString();
 
         if (currentNotation === "scientific") {
-            return num.toExponential(2).replace("+", "");
+            return formatSciDecimal(d);
         }
 
         if (currentNotation === "logarithmic") {
-            return "e" + Math.log10(num).toFixed(2);
+            return "e" + d.log10().toFixed(2);
         }
 
         if (currentNotation === "hex") {
-            if (num < 1e15) {
-                return "0x" + Math.floor(num).toString(16).toUpperCase();
+            if (d.lt(1e15)) {
+                return "0x" + Math.floor(d.toNumber()).toString(16).toUpperCase();
             }
-            const exp16 = Math.floor(Math.log(num) / Math.log(16));
+            const exp16 = Math.floor(d.log10() / Math.log10(16));
             return "0xF^" + exp16.toString(16).toUpperCase();
         }
 
-        return typeof origFormatNum === "function" ? origFormatNum(num) : num.toExponential(2);
+        return typeof origFormatNum === "function" ? origFormatNum(d) : formatSciDecimal(d);
     };
 
     const tabBar = document.querySelector(".tab-bar");
-    if (tabBar) {
+    if (tabBar && !document.getElementById("notationSelect")) {
         const wrap = document.createElement("div");
         wrap.style.display = "flex";
         wrap.style.alignItems = "center";

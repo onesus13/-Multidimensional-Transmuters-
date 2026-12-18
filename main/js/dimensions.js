@@ -10,22 +10,6 @@
 
     if (typeof game.lobotomyFX !== "boolean") game.lobotomyFX = true;
 
-(function() {
-    const style = document.createElement("style");
-    style.innerHTML =
-        "@keyframes lobotomyShake {" +
-            "0% { transform: translate(0px, 0px) rotate(0deg); }" +
-            "20% { transform: translate(-4px, 3px) rotate(-0.6deg); }" +
-            "40% { transform: translate(4px, -3px) rotate(0.6deg); }" +
-            "60% { transform: translate(-3px, -2px) rotate(-0.4deg); }" +
-            "80% { transform: translate(3px, 2px) rotate(0.4deg); }" +
-            "100% { transform: translate(0px, 0px) rotate(0deg); }" +
-        "}" +
-        ".lobotomy-shake { animation: lobotomyShake 0.35s ease-in-out; }";
-    document.head.appendChild(style);
-    if (typeof game.lobotomyFX !== "boolean") game.lobotomyFX = true;
-
-(function() {
     const style = document.createElement("style");
     style.innerHTML =
         "@keyframes lobotomyShake {" +
@@ -51,9 +35,8 @@
     flashOverlay.style.opacity = "0";
     flashOverlay.style.transition = "opacity 0.6s ease-in-out";
     flashOverlay.style.background =
-        "radial-gradient(circle, rgba(248,81,73,0.18) 0%, rgba(163,113,247,0.52) 100%), " 
+        "radial-gradient(circle, rgba(248,81,73,0.18) 0%, rgba(163,113,247,0.52) 100%), url('assets/C9.jpg') center/cover no-repeat";
     document.body.appendChild(flashOverlay);
-
 
     const lobotomyAudio = new Audio("assets/lobotomy-but-worse.mp3");
     let lobotomyActive = false;
@@ -115,7 +98,6 @@
             lobotomyActive = false;
         }, 11500);
     };
-})();
 
     let lastShownTier = null;
 
@@ -129,7 +111,7 @@
     function ensureUnlockedDimensions() {
         const unlocked = getUnlockedList();
         for (let i = 0; i < EXTRA_DIMS.length; i++) {
-            const d = EXTRA_DIMS.at(i);
+            const d = EXTRA_DIMS[i];
             if (unlocked.includes(d.tier) && game.dimensions.length < d.tier) {
                 game.dimensions.push({
                     tier: d.tier,
@@ -148,7 +130,7 @@
     function getNextLockedDim() {
         const unlocked = getUnlockedList();
         for (let i = 0; i < EXTRA_DIMS.length; i++) {
-            const d = EXTRA_DIMS.at(i);
+            const d = EXTRA_DIMS[i];
             if (!unlocked.includes(d.tier)) return d;
         }
         return null;
@@ -164,11 +146,11 @@
 
         game.flashCores = cores - spec.unlockCost;
         unlocked.push(tier);
-            if (tier === 9 && typeof window.triggerLobotomyPulse === "function") {
-        window.triggerLobotomyPulse(true);
-        setTimeout(function() { window.triggerLobotomyPulse(true); }, 600);
-        setTimeout(function() { window.triggerLobotomyPulse(true); }, 1200);
-    }
+        if (tier === 9 && typeof window.triggerLobotomyPulse === "function") {
+            window.triggerLobotomyPulse(true);
+            setTimeout(function() { window.triggerLobotomyPulse(true); }, 600);
+            setTimeout(function() { window.triggerLobotomyPulse(true); }, 1200);
+        }
         ensureUnlockedDimensions();
         lastShownTier = null;
 
@@ -184,8 +166,8 @@
         if (!container) {
             const headings = document.querySelectorAll("h2");
             for (let i = 0; i < headings.length; i++) {
-                if (headings.at(i).innerText.toLowerCase().includes("dimension")) {
-                    container = headings.at(i).parentElement;
+                if (headings[i].innerText.toLowerCase().includes("dimension")) {
+                    container = headings[i].parentElement;
                     break;
                 }
             }
@@ -235,5 +217,4 @@
         ensureUnlockedDimensions();
         renderBreakthroughBox();
     }, 100);
-})();
 })();

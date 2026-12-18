@@ -8,39 +8,32 @@
     statsTabBtn.innerText = "📊 Stats";
     tabBar.appendChild(statsTabBtn);
 
-    const dimsEl = document.getElementById("dimensionsList") ? document.getElementById("dimensionsList") : document.getElementById("flashBtn");
+    const dimsEl = document.getElementById("dimensionsList") ? document.getElementById("dimensionsList") : document.getElementById("flash-btn");
     const gameWrapper = dimsEl && dimsEl.closest(".panel") ? dimsEl.closest(".panel").parentElement : null;
 
     const statsView = document.createElement("div");
     statsView.id = "statsView";
     statsView.className = "panel";
     statsView.style.display = "none";
-    statsView.style.maxWidth = "860px";
-    statsView.style.margin = "20px auto";
-
-    const cardCss = "background:rgba(13,17,23,0.78); border:1px solid #30363d; border-radius:8px; padding:14px;";
-    const btnCss = "background:#21262d; color:#c9d1d9; border:1px solid #30363d; border-radius:6px; padding:7px 12px; font-size:12px; cursor:pointer;";
 
     statsView.innerHTML =
-        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">' +
-            '<h2 class="panel-header" style="margin:0;">📊 Dimensional Telemetry & Records</h2>' +
-            '<button id="copyStatsBtn" style="' + btnCss + '">📋 Copy Run Summary</button>' +
+        '<div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<span>📊 Dimensional Telemetry & Records</span>' +
+            '<button id="copyStatsBtn" style="background:#000000; color:#39ff14; padding:4px 8px; font-family:inherit; font-size:13.3333px; cursor:pointer;">📋 Copy Run Summary</button>' +
         '</div>' +
-        '<div id="copyStatsStatus" style="font-size:12px; color:#3fb950; text-align:right; min-height:16px; margin-bottom:6px;"></div>' +
-
+        '<div id="copyStatsStatus" style="font-size:12px; text-align:right; min-height:16px; margin-bottom:6px;"></div>' +
         '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:14px;">' +
-            '<div style="' + cardCss + '">' +
-                '<div style="font-weight:bold; color:#58a6ff; margin-bottom:8px; border-bottom:1px solid #21262d; padding-bottom:4px;">⚡ Production & Records</div>' +
+            '<div class="control-block" style="margin-bottom:0;">' +
+                '<div class="control-title" style="border-bottom:1px solid #30363d; padding-bottom:6px;">⚡ Production & Records</div>' +
                 '<div id="statsProdBox" style="font-size:13px; line-height:1.85;"></div>' +
             '</div>' +
-            '<div style="' + cardCss + '">' +
-                '<div style="font-weight:bold; color:#e3b341; margin-bottom:8px; border-bottom:1px solid #21262d; padding-bottom:4px;">💥 Prestige & Time</div>' +
+            '<div class="control-block" style="margin-bottom:0;">' +
+                '<div class="control-title" style="border-bottom:1px solid #30363d; padding-bottom:6px;">💥 Prestige & Time</div>' +
                 '<div id="statsPrestigeBox" style="font-size:13px; line-height:1.85;"></div>' +
             '</div>' +
         '</div>' +
-
-        '<div style="' + cardCss + '">' +
-            '<div style="font-weight:bold; color:#3fb950; margin-bottom:8px; border-bottom:1px solid #21262d; padding-bottom:4px;">🧊 Dimension Tier Breakdown</div>' +
+        '<div class="control-block" style="margin-bottom:0;">' +
+            '<div class="control-title" style="border-bottom:1px solid #30363d; padding-bottom:6px;">🧊 Dimension Tier Breakdown</div>' +
             '<div id="statsDimsBox" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:8px; font-size:12px;"></div>' +
         '</div>';
 
@@ -61,12 +54,11 @@
             allTabs.item(i).classList.remove("active");
         }
         if (visible) statsTabBtn.classList.add("active");
-        const flashView = document.getElementById("flashUpgradesView");
-if (visible && flashView) flashView.style.display = "none";
+        const flashView = document.getElementById("flashUpgradesPanel");
+        if (visible && flashView) flashView.style.display = "none";
     }
 
-    statsTabBtn.onclick = function() {
-            statsTabBtn.addEventListener("click", function(e) {
+    statsTabBtn.addEventListener("click", function(e) {
         e.stopImmediatePropagation();
         setStatsVisible(statsView.style.display !== "block");
     });
@@ -77,17 +69,6 @@ if (visible && flashView) flashView.style.display = "none";
             setStatsVisible(false);
         }
     });
-
-    };
-
-    const existingTabs = tabBar.querySelectorAll(".tab-btn");
-    for (let i = 0; i < existingTabs.length; i++) {
-        if (existingTabs.item(i).id !== "statsTabBtn") {
-            existingTabs.item(i).addEventListener("click", function() {
-                setStatsVisible(false);
-            });
-        }
-    }
 
     function formatTime(sec) {
         const s = Math.floor(sec % 60);
@@ -100,13 +81,14 @@ if (visible && flashView) flashView.style.display = "none";
 
     document.getElementById("copyStatsBtn").onclick = function() {
         const unlockedCount = Array.isArray(game.unlockedTiers) ? 3 + game.unlockedTiers.length : 3;
+        const flashes = Number(game.totalFlashes || game.flashes || 0);
         const summary =
             "|Multidimensional Transmuters| Stats — " +
-            "Best Flux: " + formatNum(game.bestFlux) +
-            " | Flashes: " + formatNum(game.flashes) +
-            " | Cores: " + formatNum(game.flashCores) +
+            "Best Flux: " + formatNum(game.bestFlux || game.flux) +
+            " | Flashes: " + formatNum(flashes) +
+            " | Cores: " + formatNum(game.flashCores || 0) +
             " | Tiers: " + unlockedCount + "/9" +
-            " | Playtime: " + formatTime(game.playtimeSec);
+            " | Playtime: " + formatTime(game.playtimeSec || 0);
 
         const statusEl = document.getElementById("copyStatsStatus");
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -127,15 +109,15 @@ if (visible && flashView) flashView.style.display = "none";
         game.playtimeSec += 0.25;
         game.runTimeSec += 0.25;
 
-        const flashes = Number(game.flashes) ? Number(game.flashes) : 0;
+        const flashes = Number(game.totalFlashes || game.flashes || 0);
         if (lastFlashCount !== null && flashes > lastFlashCount) {
             game.runTimeSec = 0;
         }
         lastFlashCount = flashes;
 
-        const curFlux = Number(game.flux) ? Number(game.flux) : 0;
-        const bestFlux = Number(game.bestFlux) ? Number(game.bestFlux) : 0;
-        if (curFlux > bestFlux) game.bestFlux = curFlux;
+        const curFlux = game.flux instanceof Decimal ? game.flux : new Decimal(game.flux ?? 0);
+        const bestFlux = game.bestFlux instanceof Decimal ? game.bestFlux : new Decimal(game.bestFlux ?? 0);
+        if (curFlux.gt(bestFlux)) game.bestFlux = new Decimal(curFlux);
 
         if (statsView.style.display !== "block") return;
 
@@ -143,16 +125,18 @@ if (visible && flashView) flashView.style.display = "none";
         let dimsHtml = "";
         if (Array.isArray(game.dimensions)) {
             for (let i = 0; i < game.dimensions.length; i++) {
-                const d = game.dimensions.at(i);
+                const d = game.dimensions[i];
                 const bought = Number(d.bought) ? Number(d.bought) : 0;
-                const count = Number(d.count) ? Number(d.count) : 0;
-                const mult = Number(d.mult) ? Number(d.mult) : 1;
+                const count = d.count instanceof Decimal ? d.count : new Decimal(d.count ?? 0);
+                const mult = d.mult instanceof Decimal ? d.mult : new Decimal(d.mult ?? 1);
                 totalBought += bought;
 
                 dimsHtml +=
-                    '<div style="background:#0d1117; border:1px solid #21262d; border-radius:6px; padding:8px 10px;">' +
-                        '<div style="font-weight:bold; color:#c9d1d9;">Tier ' + (d.tier ? d.tier : (i + 1)) + ' <span style="color:#58a6ff;">(x ' + formatNum(mult) + ')</span></div>' +
-                        '<div style="color:#8b949e; margin-top:2px;">Active: ' + formatNum(count) + ' | Bought: ' + formatNum(bought) + '</div>' +
+                    '<div class="dim-card" style="margin-bottom:0; padding:8px 10px;">' +
+                        '<div>' +
+                            '<div class="dim-name" style="font-size:13px;">Tier ' + (d.tier ? d.tier : (i + 1)) + ' <span class="dim-mult">(x ' + formatNum(mult) + ')</span></div>' +
+                            '<div class="dim-stats" style="font-size:12px;">Active: ' + formatNum(count) + ' | Bought: ' + formatNum(bought) + '</div>' +
+                        '</div>' +
                     '</div>';
             }
         }

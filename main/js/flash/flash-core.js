@@ -1,12 +1,13 @@
-const INF_LOG = 308.25471555991675;
+const INF_LOG = 777.8450980400142;
 
 const FLASH_UPGRADES = new Array(
     { id: "u1", name: "Core Overdrive", desc: "Unspent Flash Cores boost all Transmuters 3.5x harder", cost: 1 },
     { id: "u2", name: "Fast Start", desc: "Start every Flash reset with 10,000 Flux & 10 Tier 1 Transmuters", cost: 2 },
     { id: "u3", name: "Tickspeed Overclock", desc: "Base Tickspeed upgrade multiplier increases from 1.125x to 1.18x", cost: 4 },
     { id: "u4", name: "Dimensional Echo", desc: "Boosts Compound Dimensional Synergy by +50%", cost: 8 },
-    { id: "u5", name: "Break Infinity Matrix", desc: "Shatters the 1.79e308 Flux cap so you can farm multi-Core Flashes", cost: 15 },
-    { id: "u6", name: "Forbidden Resonance", desc: "All 9 Dimension Tiers gain a permanent 10x multiplier", cost: 30 }
+    { id: "u5", name: "Break Infinity Matrix", desc: "Shatters the 7.00e777 Flux cap so you can farm multi-Core Flashes", cost: 15 },
+    { id: "u6", name: "Forbidden Resonance", desc: "All 9 Dimension Tiers gain a permanent 10x multiplier", cost: 30 },
+    { id: "u7", name: "OEM Silicon Memory", desc: "Keep all Fabricated OEM Cores and OEM Upgrades across Flash Resets", cost: 50 }
 );
 
 function initPrestigeState() {
@@ -20,11 +21,10 @@ function hasFlashUpgrade(id) {
 }
 
 function getLog10Flux() {
-    if (game.flux && typeof game.flux === "object" && typeof game.flux.log10 === "function") {
-        return game.flux.log10();
-    }
+    if (!game || game.flux == null) return 0;
+    if (game.flux instanceof Decimal) return game.flux.log10();
+    if (typeof game.flux === "object") return new Decimal(game.flux).log10();
     const f = Number(game.flux);
-    if (!Number.isFinite(f) && f > 0) return INF_LOG;
     return f > 0 ? Math.log10(f) : 0;
 }
 

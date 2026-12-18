@@ -1,12 +1,11 @@
 (function() {
-    const MAX_LOG = 308.25471555991675;
-
     if (typeof game.bestInfinityPct !== "number") game.bestInfinityPct = 0;
 
     const barWrap = document.createElement("div");
     barWrap.id = "infinityBarWrap";
-    barWrap.style.maxWidth = "860px";
-    barWrap.style.margin = "8px auto 12px auto";
+    barWrap.style.width = "100%";
+    barWrap.style.maxWidth = "960px";
+    barWrap.style.margin = "0 auto 16px auto";
     barWrap.style.padding = "7px 12px";
     barWrap.style.background = "rgba(13, 17, 23, 0.85)";
     barWrap.style.border = "1px solid #30363d";
@@ -14,7 +13,7 @@
 
     barWrap.innerHTML =
         '<div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#8b949e; margin-bottom:5px;">' +
-            '<span>∞ Progress to Infinity (1.79e308)</span>' +
+            '<span id="infTitleText">∞ Progress to Infinity (7.00e777) </span>' +
             '<span>' +
                 '<span id="infPctText" style="color:#58a6ff; font-weight:bold;">0.00%</span>' +
                 '<span id="infBestText" style="color:#6e7681; margin-left:8px;">(Best: 0.00%)</span>' +
@@ -25,9 +24,12 @@
             '<div id="infPctFill" style="position:relative; width:0%; height:100%; background:linear-gradient(90deg, #58a6ff, #a371f7, #3fb950); transition:width 0.15s ease;"></div>' +
         '</div>';
 
-    const tabBar = document.querySelector(".tab-bar");
-    if (tabBar && tabBar.parentElement) {
-        tabBar.parentElement.insertBefore(barWrap, tabBar.nextSibling);
+    const topBar = document.querySelector(".top-bar");
+    const contentArea = document.getElementById("contentArea");
+    if (topBar && topBar.parentElement) {
+        topBar.parentElement.insertBefore(barWrap, topBar.nextSibling);
+    } else if (contentArea) {
+        contentArea.insertBefore(barWrap, contentArea.firstChild);
     } else {
         document.body.insertBefore(barWrap, document.body.firstChild);
     }
@@ -37,34 +39,49 @@
         const bestFill = document.getElementById("infBestFill");
         const txt = document.getElementById("infPctText");
         const bestTxt = document.getElementById("infBestText");
+        const titleSpan = document.getElementById("infTitleText");
         if (!fill || !txt) return;
 
-        if (game.infinityBroken) {
+        const activeId = game.activeChallenge || "";
+        const goalDec = (activeId && typeof window.getActiveChallengeGoal === "function")
+            ? window.getActiveChallengeGoal()
+            : new Decimal("7e777");
+        const targetLog = goalDec.log10();
+
+        if (titleSpan) {
+            if (activeId) {
+                titleSpan.textContent = "⚔️ " + activeId.toUpperCase() + " Goal (" + formatNum(goalDec) + ") ";
+                titleSpan.style.color = "#ff7b72";
+            } else {
+                titleSpan.textContent = "∞ Progress to Infinity (7.00e777) ";
+                titleSpan.style.color = "#8b949e";
+            }
+        }
+
+        const isBroken = !activeId && (Boolean(game.infinityBroken) || (Array.isArray(game.flashUpgrades) && game.flashUpgrades.includes("u5")));
+        if (isBroken) {
             game.bestInfinityPct = 100;
             fill.style.width = "100%";
             if (bestFill) bestFill.style.width = "100%";
-            txt.innerText = "∞ INFINITY BROKEN";
+            txt.innerText = "∞ LIMIT BROKEN";
             txt.style.color = "#3fb950";
             if (bestTxt) bestTxt.innerText = "(100.00%)";
             return;
         }
 
-        const f = Number(game.flux);
-        let pct = 0;
-        if (!Number.isFinite(f) && f > 0) {
-            pct = 100;
-        } else if (f > 1) {
-            pct = Math.min(100, Math.max(0, (Math.log10(f) / MAX_LOG) * 100));
-        }
+        const totalLog = typeof getLog10Flux === "function"
+            ? getLog10Flux()
+            : (game.flux instanceof Decimal ? game.flux.log10() : (Number(game.flux) > 0 ? Math.log10(Number(game.flux)) : 0));
+        const pct = totalLog > 0 ? Math.min(100, Math.max(0, (totalLog / targetLog) * 100)) : 0;
 
-        if (pct > game.bestInfinityPct) {
+        if (!activeId && pct > game.bestInfinityPct) {
             game.bestInfinityPct = pct;
         }
 
         fill.style.width = pct.toFixed(2) + "%";
         txt.innerText = pct.toFixed(2) + "%";
 
-        if (bestFill) bestFill.style.width = game.bestInfinityPct.toFixed(2) + "%";
-        if (bestTxt) bestTxt.innerText = "(Best: " + game.bestInfinityPct.toFixed(2) + "%)";
+        if (bestFill) bestFill.style.width = (activeId ? pct : game.bestInfinityPct).toFixed(2) + "%";
+        if (bestTxt) bestTxt.innerText = activeId ? "(Challenge Target)" : "(Best: " + game.bestInfinityPct.toFixed(2) + "%)";
     }, 150);
 })();

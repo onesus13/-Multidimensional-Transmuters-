@@ -91,7 +91,7 @@
                 const gain = typeof calculateFlashCoreGain === "function" ? calculateFlashCoreGain() : 1;
                 flashBtn.textContent = "⚡ Transmuter Flash (+" + gain + " Core" + (gain === 1 ? "" : "s") + ")";
             } else {
-                flashBtn.textContent = "⚡ Requires 1.79e308 Flux to Flash";
+                flashBtn.textContent = "⚡ Requires 7.00e777 Flux to Flash";
             }
         }
     }
@@ -104,18 +104,25 @@
         game.flashCores += gain;
         game.totalFlashes += 1;
 
-        const fastStart = typeof hasFlashUpgrade === "function" && hasFlashUpgrade("u2");
-        game.flux = fastStart ? 10000 : 10;
-        game.tickspeedBought = 0;
-
-        if (Array.isArray(game.dimensions)) {
-            game.dimensions.forEach(function(dim, idx) {
-                dim.count = (idx === 0 && fastStart) ? 10 : 0;
-                dim.bought = (idx === 0 && fastStart) ? 10 : 0;
-                dim.mult = 1;
-                if (typeof dim.baseCost === "number") dim.cost = dim.baseCost;
-            });
-        }
+            const fastStart = typeof hasFlashUpgrade === "function" && hasFlashUpgrade("u2");
+    game.flux = new Decimal(fastStart ? 10000 : 10);
+    game.tickspeedBought = 0;
+    if (typeof window.resetOemOnFlash === "function") window.resetOemOnFlash();
+    
+    const freshState = typeof getDefaultState === "function" ? getDefaultState() : null;
+    if (Array.isArray(game.dimensions)) {
+        game.dimensions.forEach(function(dim, idx) {
+            const defDim = freshState && Array.isArray(freshState.dimensions) ? freshState.dimensions[idx] : null;
+            dim.count = new Decimal((idx === 0 && fastStart) ? 10 : 0);
+            dim.bought = (idx === 0 && fastStart) ? 10 : 0;
+            dim.mult = defDim ? new Decimal(defDim.mult) : new Decimal(1);
+            if (defDim && defDim.cost != null) {
+                dim.cost = new Decimal(defDim.cost);
+            } else if (dim.baseCost != null) {
+                dim.cost = new Decimal(dim.baseCost);
+            }
+        });
+    }
 
         if (typeof window.spawnBulletComment === "function") {
             window.spawnBulletComment("⚡ TRANSMUTER FLASH! +" + gain + " Core" + (gain === 1 ? "" : "s") + "!");
@@ -127,10 +134,11 @@
     }
 
     ensureFlashTabAndPanel();
-    window.renderFlashUpgrades = renderFlashUpgrades;
+        window.renderFlashUpgrades = renderFlashUpgrades;
     window.updatePrestigeUI = updatePrestigeUI;
     window.triggerTransmuterFlash = triggerTransmuterFlash;
+    window.performTransmuterFlash = triggerTransmuterFlash;
 
     updatePrestigeUI();
-    setInterval(updatePrestigeUI, 150);
+    setInterval(updatePrestigeUI, 30);
 })();

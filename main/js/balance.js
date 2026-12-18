@@ -1,27 +1,11 @@
 (function() {
     const BALANCE_CONFIG = {
-        coreCapPerFlash: 1000,   
-        coreGainMult: 1.0        
-    };
-
-    const origGetPending = window.getPendingFlashCores;
-    window.getPendingFlashCores = function() {
-        const raw = typeof origGetPending === "function" ? origGetPending() : 0;
-        if (!Number.isFinite(raw)) return 0;
-        if (raw <= 0) return 0;
-
-        const scaled = Math.floor(raw * BALANCE_CONFIG.coreGainMult);
-        return Math.min(BALANCE_CONFIG.coreCapPerFlash, scaled);
-    };
-})();
-(function() {
-    const BALANCE_CONFIG = {
-        coreCapPerFlash: 1000,      
-        coreGainMult: 1.0,          
-        coreResonancePower: 1.35,   
-        tierHarmonyWeight: 0.08,     
-        tierHarmonyPower: 1.6,       
-        densityLogScale: 0.25        
+        coreCapPerFlash: 1000,
+        coreGainMult: 1.0,
+        coreResonancePower: 1.35,
+        tierHarmonyWeight: 0.08,
+        tierHarmonyPower: 1.6,
+        densityLogScale: 0.25
     };
 
     const origGetPending = window.getPendingFlashCores;
@@ -41,7 +25,8 @@
         let totalBought = 0;
         if (Array.isArray(game.dimensions)) {
             for (let i = 0; i < game.dimensions.length; i++) {
-                const b = Number(game.dimensions.at(i).bought);
+                const dim = game.dimensions[i];
+                const b = Number(dim && dim.bought);
                 if (Number.isFinite(b) && b > 0) totalBought += b;
             }
         }
@@ -57,16 +42,16 @@
 
     let prevFlux = null;
     setInterval(function() {
-        const cur = Number(game.flux);
-        if (!Number.isFinite(cur)) return;
+        if (!window.game || game.flux == null) return;
+        const cur = game.flux instanceof Decimal ? game.flux : new Decimal(game.flux);
 
-        if (prevFlux !== null && cur > prevFlux) {
-            const baseGain = cur - prevFlux;
+               if (prevFlux !== null && cur.gt(prevFlux) && prevFlux.gt(0) && cur.div(prevFlux).lt(1000)) {
+            const baseGain = cur.sub(prevFlux);
             const mult = window.getCompoundFluxMult();
             if (mult > 1) {
-                game.flux = cur + baseGain * (mult - 1);
+                game.flux = cur.add(baseGain.mul(mult - 1));
             }
         }
-        prevFlux = Number(game.flux);
+        prevFlux = game.flux instanceof Decimal ? new Decimal(game.flux) : new Decimal(game.flux);
     }, 100);
 })();

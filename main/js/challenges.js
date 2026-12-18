@@ -1,7 +1,27 @@
 (function() {
-    const BASE_DIM_COSTS = new Array(10, 100, 10000, 1e6, 1e9, 1e13, 1e18, 1e24, 1e31);
+    const BASE_DIM_COSTS = ["10", "100", "10000", "1e9", "1e16", "1e25", "1e38", "1e55", "1e75"];
+      const CHALLENGE_GOALS = {
+     c1: "1e180",
+     c2: "1e220",
+     c3: "1e280",
+     c4: "1e320",
+     c5: "1e400",
+     c6: "1e460",
+     c7: "1e520",
+     c8: "1e600",
+     c9: "1e680",
+     c10: "7e777"
+ };
 
-    const CHALLENGES = new Array(
+ function getActiveChallengeGoal() {
+     initChallengeState();
+     if (game.activeChallenge && CHALLENGE_GOALS[game.activeChallenge]) {
+         return new Decimal(CHALLENGE_GOALS[game.activeChallenge]);
+     }
+     return new Decimal("7e777");
+ }
+
+    const CHALLENGES = [
         {
             id: "c1",
             name: "C1: School Potato PC",
@@ -16,7 +36,7 @@
             img: "assets/c2.jpg",
             curse: "Forces Drunk Notation: all numbers display randomized 1-1e999 Gbps gibberish!",
             rewardName: "20/20 Vision",
-            rewardDesc: "Unlocks Buy Max / Buy 10 button + permanent 2x Global Flux multiplier."
+            rewardDesc: "Unlocks Buy 10 / Buy Max + permanent 2x Global Flux multiplier."
         },
         {
             id: "c3",
@@ -82,15 +102,21 @@
             rewardName: "Transcendent Overlord",
             rewardDesc: "10x Global Multiplier to all 9 Dimensions + 2x Flash Core gain!"
         }
-    );
+    ];
 
     let taxPenaltyUntil = 0;
     let raDecayBonus = 0;
     let lastWinrarPopup = 0;
+    let lastLobotomyLoopShake = 0;
+
+    function D(val) {
+        return val instanceof Decimal ? val : new Decimal(val ?? 0);
+    }
 
     function initChallengeState() {
+        if (!window.game) return;
         if (typeof game.activeChallenge !== "string") game.activeChallenge = "";
-        if (!Array.isArray(game.completedChallenges)) game.completedChallenges = new Array();
+        if (!Array.isArray(game.completedChallenges)) game.completedChallenges = [];
     }
 
     function hasChallengeCompleted(id) {
@@ -108,6 +134,34 @@
         return hasChallengeModifier("c2");
     }
 
+    function isTierSealedByChallenge(tierIndex) {
+        if (!hasChallengeModifier("c5")) return false;
+        return ((tierIndex + 1) % 2) === 0;
+    }
+
+    function getChallengeCostDiscount() {
+        return hasChallengeCompleted("c6") ? 0.85 : 1;
+    }
+
+    function getChallengeBuyTenMultiplier() {
+        return hasChallengeCompleted("c9") ? 2.5 : 2.0;
+    }
+
+    function getChallengeCoreGainMultiplier() {
+        return hasChallengeCompleted("c10") ? 2 : 1;
+    }
+
+    function getChallengeTierMultiplier(tierIndex) {
+        let mult = 1;
+        if (isTierSealedByChallenge(tierIndex)) return 0;
+        if (tierIndex === 8 && hasChallengeCompleted("c5")) mult *= 3;
+        return mult;
+    }
+
+    function getChallengeUiLagMs() {
+        return hasChallengeModifier("c1") ? 900 : 0;
+    }
+
     function ensureChallengesTabAndPanel() {
         const tabBar = document.querySelector(".tab-bar");
         const tabFlash = document.getElementById("tabFlash");
@@ -118,8 +172,8 @@
             tabBtn.id = "tabChallenges";
             tabBtn.className = "tab-btn";
             tabBtn.textContent = "⚔️ Challenges";
-            if (tabFlash && tabFlash.parentElement) {
-                tabFlash.parentElement.insertBefore(tabBtn, tabFlash.nextSibling);
+            if (tabFlash && tabFlash.parentElement === tabBar) {
+                tabBar.insertBefore(tabBtn, tabFlash.nextSibling);
             } else {
                 tabBar.appendChild(tabBtn);
             }
@@ -127,15 +181,16 @@
 
         let panel = document.getElementById("challengesPanel");
         if (!panel) {
+            const contentArea = document.getElementById("contentArea");
             const mainLayout = document.getElementById("mainLayout");
             panel = document.createElement("div");
             panel.id = "challengesPanel";
             panel.className = "panel";
             panel.style.display = "none";
-            panel.style.maxWidth = "980px";
-            panel.style.margin = "20px auto";
             if (mainLayout && mainLayout.parentElement) {
                 mainLayout.parentElement.insertBefore(panel, mainLayout.nextSibling);
+            } else if (contentArea) {
+                contentArea.appendChild(panel);
             } else {
                 document.body.appendChild(panel);
             }
@@ -145,21 +200,26 @@
 
     function performChallengeReset() {
         const fastStart = typeof hasFlashUpgrade === "function" && hasFlashUpgrade("u2");
-        game.flux = fastStart ? 10000 : 10;
+        const c8Bonus = hasChallengeCompleted("c8") ? Math.floor(Number(game.flashCores) || 0) : 0;
+        const startFlux = new Decimal(fastStart ? 10000 : 10).add(new Decimal(100).mul(c8Bonus));
+        const startT1 = (fastStart ? 10 : 0) + Math.min(250, c8Bonus * 2);
+
+        game.flux = startFlux;
         game.tickspeedBought = 0;
-        game.tickspeedCost = 1000;
+        game.tickspeedCost = new Decimal(1000);
         taxPenaltyUntil = 0;
         raDecayBonus = 0;
         lastWinrarPopup = Date.now();
+        lastLobotomyLoopShake = 0;
 
         if (Array.isArray(game.dimensions)) {
             game.dimensions.forEach(function(dim, idx) {
-                const startAmt = (idx === 0 && fastStart) ? 10 : 0;
-                const cleanBase = typeof dim.initialCost === "number" ? dim.initialCost : (BASE_DIM_COSTS.at(idx) ? BASE_DIM_COSTS.at(idx) : 10);
-                dim.count = startAmt;
+                const startAmt = idx === 0 ? startT1 : 0;
+                const baseStr = dim.baseCost != null ? dim.baseCost : (BASE_DIM_COSTS[idx] || "10");
+                dim.count = new Decimal(startAmt);
                 dim.bought = startAmt;
-                dim.mult = 1;
-                dim.cost = cleanBase;
+                dim.mult = new Decimal(1);
+                dim.cost = new Decimal(baseStr).mul(getChallengeCostDiscount());
             });
         }
         if (typeof updateUI === "function") updateUI();
@@ -171,8 +231,8 @@
         performChallengeReset();
 
         const found = CHALLENGES.find(function(c) { return c.id === id; });
-        if (found && typeof window.spawnBulletComment === "function") {
-            window.spawnBulletComment("⚔️ ENTERED " + found.name.toUpperCase() + "!");
+        if (found && typeof window.spawnBullet === "function") {
+            window.spawnBullet("⚔️ ENTERED " + found.name.toUpperCase() + "!", "#ff7b72", true);
         }
 
         if (typeof saveGame === "function") saveGame();
@@ -192,8 +252,8 @@
     function checkChallengeCompletion() {
         initChallengeState();
         if (!game.activeChallenge) return;
-        const ready = typeof canTransmuterFlash === "function" ? canTransmuterFlash() : false;
-        if (!ready) return;
+            const goal = getActiveChallengeGoal();
+     if (D(game.flux).lt(goal)) return;
 
         const finishedId = game.activeChallenge;
         if (!game.completedChallenges.includes(finishedId)) {
@@ -203,17 +263,18 @@
         performChallengeReset();
 
         const found = CHALLENGES.find(function(c) { return c.id === finishedId; });
-        if (found && typeof window.spawnBulletComment === "function") {
-            window.spawnBulletComment("🏆 CONQUERED " + found.name.toUpperCase() + " — " + found.rewardName + " UNLOCKED!");
+        if (found && typeof window.spawnBullet === "function") {
+            window.spawnBullet("🏆 CONQUERED " + found.name.toUpperCase() + " — " + found.rewardName + " UNLOCKED!", "#ffd54f", true);
         }
         if (typeof saveGame === "function") saveGame();
         renderChallenges();
     }
+
     function showWinrarModal() {
         if (document.getElementById("winrarCurseModal")) return;
         const overlay = document.createElement("div");
         overlay.id = "winrarCurseModal";
-        overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:9999; display:flex; align-items:center; justify-content:center;";
+        overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:99995; display:flex; align-items:center; justify-content:center;";
 
         const box = document.createElement("div");
         box.style.cssText = "background:#ece9d8; color:#000000; border:3px solid #0054e3; border-radius:6px; width:360px; max-width:90vw; font-family:Tahoma, sans-serif; box-shadow:0 12px 32px rgba(0,0,0,0.7);";
@@ -233,8 +294,8 @@
         body.style.cssText = "padding:14px; font-size:13px; line-height:1.45;";
 
         const pic = document.createElement("img");
-        pic.src = "assets/r6.jpg";
-        pic.style.cssText = "width:100%; border-radius:4px; margin-bottom:10px;";
+        pic.src = "assets/c6.jpg";
+        pic.style.cssText = "width:100%; max-height:160px; object-fit:contain; border-radius:4px; margin-bottom:10px; background:#000;";
         pic.onerror = function() { pic.style.display = "none"; };
         body.appendChild(pic);
 
@@ -246,7 +307,7 @@
         btnRow.style.cssText = "margin-top:12px; display:flex; justify-content:flex-end;";
         const closeBtn = document.createElement("button");
         closeBtn.textContent = "Close";
-        closeBtn.style.cssText = "padding:4px 12px; cursor:pointer;";
+        closeBtn.style.cssText = "padding:4px 12px; cursor:pointer; background:#d4d0c8; color:#000000;";
         closeBtn.onclick = function() { overlay.remove(); };
         btnRow.appendChild(closeBtn);
         body.appendChild(btnRow);
@@ -258,14 +319,17 @@
     }
 
     function tickChallengeEffects(dt) {
+        if (!window.game) return;
         initChallengeState();
         checkChallengeCompletion();
 
         if (hasChallengeModifier("c4")) {
             raDecayBonus += 0.0001 * dt;
             const decayRate = Math.min(0.12, 0.015 + raDecayBonus);
-            if (typeof game.flux === "number" && game.flux > 10) {
-                game.flux = Math.max(10, game.flux * (1 - decayRate * dt));
+            const cur = D(game.flux);
+            if (cur.gt(10)) {
+                const keepFactor = Math.max(0.01, 1 - decayRate * dt);
+                game.flux = cur.mul(keepFactor).max(10);
             }
         }
 
@@ -277,27 +341,48 @@
             }
         }
 
-        if (hasChallengeCompleted("c4") && typeof canTransmuterFlash === "function" && canTransmuterFlash()) {
-            const pending = typeof calculateFlashCoreGain === "function" ? calculateFlashCoreGain() : 0;
-            if (pending > 0) {
-                game.flashCores += pending * 0.01 * dt;
+        if (hasChallengeModifier("c9")) {
+            const now = Date.now();
+            if (now - lastLobotomyLoopShake >= 900) {
+                lastLobotomyLoopShake = now;
+                if (typeof window.triggerLobotomyPulse === "function") {
+                    window.triggerLobotomyPulse(false);
+                }
             }
         }
 
-        if (hasChallengeModifier("c1")) {
-            const speedEl = document.getElementById("tickspeedDisplay") ? document.getElementById("tickspeedDisplay") : document.getElementById("currentSpeed");
-            if (speedEl) speedEl.textContent = "x0.90 (CAPPED)";
+        if (hasChallengeCompleted("c4") && typeof canTransmuterFlash === "function" && canTransmuterFlash()) {
+            const pending = typeof calculateFlashCoreGain === "function" ? calculateFlashCoreGain() : 0;
+            if (pending > 0) {
+                game.flashCores = (Number(game.flashCores) || 0) + pending * 0.01 * dt;
+            }
         }
     }
 
-    function onChallengePurchase(tierIndex) {
+    function onChallengePurchase(tierIndex, boughtTenMilestone) {
         initChallengeState();
         if (hasChallengeModifier("c3")) {
             taxPenaltyUntil = Date.now() + 5000;
         }
-        if (hasChallengeModifier("c8") && tierIndex > 0 && Array.isArray(game.dimensions)) {
-            const t1 = game.dimensions.at(0);
-            if (t1) t1.count = 0;
+        if (hasChallengeModifier("c8") && Array.isArray(game.dimensions)) {
+            const boughtDim = game.dimensions[tierIndex];
+            if (boughtDim) {
+                boughtDim.cost = D(boughtDim.cost).mul(1.5);
+            }
+            if (tierIndex > 0) {
+                const t1 = game.dimensions[0];
+                if (t1) t1.count = new Decimal(0);
+            }
+        }
+        if (hasChallengeModifier("c9") && boughtTenMilestone && Array.isArray(game.dimensions)) {
+            const randIdx = Math.floor(Math.random() * game.dimensions.length);
+            const victim = game.dimensions[randIdx];
+            if (victim) {
+                victim.mult = D(victim.mult).mul(0.5);
+            }
+            if (typeof window.triggerLobotomyPulse === "function") {
+                window.triggerLobotomyPulse(false);
+            }
         }
     }
 
@@ -317,10 +402,11 @@
     }
 
     function applyTickspeedCap(rawSpeed) {
-        if (hasChallengeModifier("c1")) {
-            return Math.min(rawSpeed, 0.90);
+        const d = D(rawSpeed);
+        if (hasChallengeModifier("c1") && d.gt(0.90)) {
+            return new Decimal(0.90);
         }
-        return rawSpeed;
+        return d;
     }
 
     function getChallengeGlobalMultiplier() {
@@ -344,14 +430,16 @@
 
         const header = document.createElement("div");
         header.className = "control-block";
-        header.style.cssText = "border-color:#00aaff; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;";
+        header.style.cssText = "border-color:#58a6ff; margin-bottom:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;";
 
         const headerInfo = document.createElement("div");
-        const title = document.createElement("h2");
-        title.style.cssText = "color:#00aaff; margin:0 0 4px 0;";
-        title.textContent = "⚔️ Dimensional Challenges (Goal: 1.79e308 Flux)";
+        const title = document.createElement("div");
+        title.className = "control-title";
+        title.style.cssText = "color:#58a6ff; font-size:16px;";
+        title.textContent = "⚔️ Dimensional Challenges (Goal: 7.00e777 Flux)";
         const sub = document.createElement("div");
-        sub.style.fontSize = "13px";
+        sub.className = "control-desc";
+        sub.style.marginBottom = "0";
         sub.textContent = "Active Reality: " + (activeObj ? activeObj.name : "Normal Reality") + " | Conquered: " + game.completedChallenges.length + " / 10";
         headerInfo.appendChild(title);
         headerInfo.appendChild(sub);
@@ -359,7 +447,7 @@
 
         if (activeObj) {
             const exitBtn = document.createElement("button");
-            exitBtn.className = "btn-red";
+            exitBtn.style.cssText = "background:#8b0000; color:#ffffff; padding:5px 10px; font-family:inherit; font-size:13.3333px; cursor:pointer;";
             exitBtn.textContent = "🏃 Exit Active Challenge";
             exitBtn.onclick = exitChallenge;
             header.appendChild(exitBtn);
@@ -367,27 +455,22 @@
         panel.appendChild(header);
 
         const grid = document.createElement("div");
-        grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:12px;";
+        grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(410px, 1fr)); gap:12px;";
 
         CHALLENGES.forEach(function(ch) {
             const isDone = hasChallengeCompleted(ch.id);
             const isActive = game.activeChallenge === ch.id;
-            const accent = isActive ? "#ff5252" : (isDone ? "#00ff88" : "#00aaff");
+            const accent = isActive ? "#f85149" : (isDone ? "#3fb950" : "#58a6ff");
 
             const card = document.createElement("div");
             card.className = "control-block";
-            card.style.cssText = "border-color:" + accent + "; display:flex; gap:12px; align-items:stretch;";
+            card.style.cssText = "border-color:" + accent + "; display:flex; gap:12px; align-items:stretch; margin-bottom:0;";
 
-            const thumbBox = document.createElement("div");
-            thumbBox.style.cssText = "width:96px; min-height:96px; display:flex; align-items:center; justify-content:center; background:#0b131e; border-radius:6px; border:2px solid " + accent + "; flex-shrink:0; overflow:hidden;";
-
-            const thumb = document.createElement("img");
+                        const thumb = document.createElement("img");
             thumb.src = ch.img;
             thumb.alt = ch.name;
-            thumb.style.cssText = "max-width:100%; max-height:96px; object-fit:contain; display:block;";
-            thumb.onerror = function() { thumbBox.style.display = "none"; };
-            thumbBox.appendChild(thumb);
-            card.appendChild(thumbBox);
+            thumb.style.cssText = "width:110px; height:auto; align-self:center; border-radius:6px; border:2px solid " + accent + "; flex-shrink:0; display:block;";
+            card.appendChild(thumb);
 
             const body = document.createElement("div");
             body.style.cssText = "flex:1; display:flex; flex-direction:column; gap:6px;";
@@ -405,7 +488,7 @@
             body.appendChild(topRow);
 
             const curseEl = document.createElement("div");
-            curseEl.style.cssText = "font-size:12.5px; color:#dddddd;";
+            curseEl.style.cssText = "font-size:12.5px; color:#c9d1d9;";
             curseEl.textContent = "Curse: " + ch.curse;
             body.appendChild(curseEl);
 
@@ -415,8 +498,7 @@
             body.appendChild(rewardEl);
 
             const actionBtn = document.createElement("button");
-            actionBtn.className = isActive ? "btn-red" : (isDone ? "btn-green" : "btn-blue");
-            actionBtn.style.cssText = "margin-top:auto; width:100%;";
+            actionBtn.style.cssText = "margin-top:auto; width:100%; padding:5px 8px; font-family:inherit; font-size:13.3333px; cursor:pointer; background:" + (isActive ? "#5a1414" : (isDone ? "#143d22" : "#000000")) + "; color:#ffffff;";
             actionBtn.textContent = isActive ? "🛑 Abort Challenge" : (isDone ? "🔁 Replay Challenge" : "⚔️ Start Challenge");
             actionBtn.onclick = function() {
                 if (isActive) exitChallenge();
@@ -425,17 +507,23 @@
             body.appendChild(actionBtn);
 
             card.appendChild(body);
-                        card.appendChild(body);
             grid.appendChild(card);
         });
 
         panel.appendChild(grid);
     }
+
     ensureChallengesTabAndPanel();
     window.CHALLENGES = CHALLENGES;
     window.hasChallengeCompleted = hasChallengeCompleted;
     window.hasChallengeModifier = hasChallengeModifier;
     window.isDrunkChallengeActive = isDrunkChallengeActive;
+    window.isTierSealedByChallenge = isTierSealedByChallenge;
+    window.getChallengeCostDiscount = getChallengeCostDiscount;
+    window.getChallengeBuyTenMultiplier = getChallengeBuyTenMultiplier;
+    window.getChallengeCoreGainMultiplier = getChallengeCoreGainMultiplier;
+    window.getChallengeTierMultiplier = getChallengeTierMultiplier;
+    window.getChallengeUiLagMs = getChallengeUiLagMs;
     window.startChallenge = startChallenge;
     window.exitChallenge = exitChallenge;
     window.tickChallengeEffects = tickChallengeEffects;
@@ -446,5 +534,6 @@
     window.getChallengeManualMultiplier = getChallengeManualMultiplier;
     window.renderChallenges = renderChallenges;
 
+    window.getActiveChallengeGoal = getActiveChallengeGoal;
     setInterval(function() { tickChallengeEffects(0.1); }, 100);
 })();
