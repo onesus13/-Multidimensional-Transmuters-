@@ -1,97 +1,77 @@
-<!DOCTYPE html> 
-<html lang="en"> 
-<head> 
-    <meta charset="UTF-8"> 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <title>|Multidimensional Transmuters| v1.0</title> 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>|Multidimensional Transmuters| Beta v0.2</title>
     <link rel="stylesheet" href="css/style.css">
-</head> 
-<body> 
-<div class="tab-bar" style="justify-content: space-between; align-items: center; flex-wrap: wrap;">
-    <div style="display: flex; gap: 10px;">
+</head>
+<body>
+<div id="appShell">
+    <div class="tab-bar">
         <button id="tabMainBtn" class="tab-btn active" onclick="switchTab('main')">Transmuters</button>
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid #30363d;">
+            <span style="font-size: 11px; color: #8b949e; width: 100%;">Theme:</span>
+            <button onclick="applyTheme('cyber')" style="padding: 4px 10px; font-size: 11px; color: #fff; border: 1px solid #58a6ff; background: linear-gradient(135deg, #1f6feb, #58a6ff);">Cyber</button>
+            <button onclick="applyTheme('matrix')" style="padding: 4px 10px; font-size: 11px; color: #fff; border: 1px solid #3fb950; background: linear-gradient(135deg, #238636, #3fb950);">Matrix</button>
+            <button onclick="applyTheme('crimson')" style="padding: 4px 10px; font-size: 11px; color: #fff; border: 1px solid #ff7b72; background: linear-gradient(135deg, #da3633, #ff7b72);">Crimson</button>
+            <button onclick="applyTheme('violet')" style="padding: 4px 10px; font-size: 11px; color: #fff; border: 1px solid #d2a8ff; background: linear-gradient(135deg, #8957e5, #d2a8ff);">Violet</button>
+            <input type="color" id="customAccentPicker" value="#58a6ff" onchange="applyCustomColor(this.value)" title="Custom Color" style="width: 24px; height: 22px; padding: 0; cursor: pointer;">
+        </div>
     </div>
 
-    <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-        <span style="font-size: 12px; color: #8b949e;">Theme:</span>
-        <button onclick="applyTheme('cyber')" style="padding: 4px 10px; font-size: 11px; background: linear-gradient(135deg, #1f6feb, #58a6ff);">Cyber</button>
-        <button onclick="applyTheme('matrix')" style="padding: 4px 10px; font-size: 11px; background: linear-gradient(135deg, #238636, #3fb950);">Matrix</button>
-        <button onclick="applyTheme('crimson')" style="padding: 4px 10px; font-size: 11px; background: linear-gradient(135deg, #da3633, #ff7b72);">Crimson</button>
-        <button onclick="applyTheme('violet')" style="padding: 4px 10px; font-size: 11px; background: linear-gradient(135deg, #8957e5, #d2a8ff);">Violet</button>
-        <input type="color" id="customAccentPicker" value="#58a6ff" onchange="applyCustomColor(this.value)" title="Custom Color" style="width: 24px; height: 22px; border: none; background: none; cursor: pointer;">
+    <div id="contentArea">
+        <div class="top-bar">
+            <div>
+                <h1 id="gameTitle" class="game-title" onclick="triggerHexEasterEgg()" title="Click me...">
+                    |Multidimensional Transmuters|<span id="hexBadge" class="hex-badge" onclick="event.stopPropagation(); triggerAmberEasterEgg();" title="Automator Amber">#58A6FF</span>
+                </h1>
+            </div>
+            <div class="resource-box">
+                <div class="flux-amount"><span id="fluxDisplay">10</span> Flux</div>
+                <div class="flux-rate">Transmuting: <span id="fpsDisplay">0.0</span> Flux / sec</div>
+            </div>
+        </div>
+
+        <div id="mainLayout" class="main-layout">
+            <div class="panel">
+                <h2 class="panel-header">Transmuted Dimensions</h2>
+                <div id="dimensionsContainer"></div>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel-header">Transmuter Controls</h2>
+
+                <div class="control-block">
+                    <div class="control-title">Manual Induction</div>
+                    <div class="control-desc">Jumpstart dimensional transmutation manually.</div>
+                    <button class="btn-blue" style="width:100%;" onclick="manualTransmute()">+1 Raw Flux</button>
+                </div>
+
+                <div class="control-block">
+                    <div class="control-title">Tickspeed Frequency</div>
+                    <div class="control-desc">
+                        Boosts all dimension transmutation speed by <strong>15%</strong> per upgrade.<br>
+                        Current Speed: <strong style="color:#a371f7;">x <span id="tickMultDisplay">1.00</span></strong>
+                    </div>
+                    <button id="buyTickBtn" class="btn-purple" style="width:100%;" onclick="buyTickspeed()">
+                        Upgrade Frequency — Cost: <span id="tickCostDisplay">1000</span> Flux
+                    </button>
+                </div>
+
+                <div class="control-block" style="border-color: #58a6ff;">
+                    <div class="control-title" onclick="triggerAmberEasterEgg()" style="color: #58a6ff; cursor: pointer;" title="⚡">⚡ Transmuter Flashing</div>
+                    <div class="control-desc">
+                        Flash Cores: <strong id="flashCoresDisplay" style="color: #3fb950;">0</strong>
+                        (Global Boost: <strong style="color: #58a6ff;">x<span id="flashMultDisplay">1.00</span></strong>)
+                    </div>
+                    <button id="flash-btn" onclick="performTransmuterFlash()">⚡ Transmuter Flash (Req: 7.00e777 Flux)</button>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
-            <h1 id="gameTitle" class="game-title" onclick="triggerHexEasterEgg()" title="Click 
-me..."> 
- 
-                |Multidimensional Transmuters|<span id="hexBadge" class="hex
-badge">#58A6FF</span> 
-            </h1> 
-        </div> 
-        <div class="resource-box"> 
-            <div class="flux-amount"><span id="fluxDisplay">10</span> Flux</div> 
-            <div class="flux-rate">Transmuting: <span id="fpsDisplay">0.0</span> Flux / sec </div> 
-        </div> 
-    </div> 
- 
-    <div id="mainLayout" class="main-layout"> 
- 
-        <div class="panel"> 
-            <h2 class="panel-header">Transmuted Dimensions</h2> 
-            <div id="dimensionsContainer"></div> 
-        </div> 
- 
-        <div class="panel"> 
-            <h2 class="panel-header">Transmuter Controls</h2> 
- 
-            <div class="control-block"> 
-                <div class="control-title">Manual Induction</div> 
-                <div class="control-desc">Jumpstart dimensional transmutation manually.</div> 
-                <button class="btn-blue" style="width:100%;" onclick="manualTransmute()"> 
-                    +1 Raw Flux 
-                </button> 
-            </div> 
- 
-            <div class="control-block"> 
-                <div class="control-title">Tickspeed Frequency</div> 
-                <div class="control-desc"> 
-                    Boosts all dimension transmutation speed by <strong>15%</strong> per
-upgrade.<br> 
-                    Current Speed: <strong style="color:#a371f7;">x <span 
-id="tickMultDisplay">1.00</span></strong> 
-                </div> 
-                <button id="buyTickBtn" class="btn-purple" style="width:100%;" 
-onclick="buyTickspeed()"> 
-                    Upgrade Frequency — Cost: <span id="tickCostDisplay">1000</span> Flux 
-                </button> 
-            </div> 
- 
-            <div class="control-block"> 
-                <div class="control-title">Auto-Transmuter Matrix</div> 
-                <div class="control-desc">Automatically buys upgrades when affordable (every 
-0.25s).</div> 
- 
-                <div class="auto-row"> 
-                    <span>Auto-Buy Dimensions</span> 
-                    <button id="autoDimBtn" class="btn-orange" 
-onclick="toggleAuto('dims')">OFF</button> 
-                </div> 
-                <div class="auto-row"> 
-                    <span>Auto-Buy Tickspeed</span> 
-                    <button id="autoTickBtn" class="btn-orange" onclick="toggleAuto('tick')">OFF</
-button> 
-                </div> 
-            </div> 
-            <div class="control-block" style="border-color: #58a6ff;">
-                <div class="control-title" style="color: #58a6ff;">⚡ Transmuter Flashing</div>
-                <div class="control-desc">
-                    Flash Cores: <strong id="flashCoresDisplay" style="color: #3fb950;">0</strong>
-                    (Global Boost: <strong style="color: #58a6ff;">x<span id="flashMultDisplay">1.00</span></strong>)
-                </div>
-                <button id="flash-btn" onclick="performTransmuterFlash()">⚡ Transmuter Flash (Req: 7.00e777 Flux)</button>
-                </button>
-            </div> 
-        </div>
+
 <script src="js/break_infinity.min.js"></script>
 <script>
     const SUFFIXES = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc"];
@@ -107,13 +87,26 @@ button>
     let lastHexIndex = 0;
 
     function D(val) {
-        return val instanceof Decimal ? val : new Decimal(val ?? 0);
+        if (val instanceof Decimal) return val;
+        if (val && typeof val === "object" && "mantissa" in val && "exponent" in val) {
+            return Decimal.fromMantissaExponent(val.mantissa, val.exponent);
+        }
+        return new Decimal(val ?? 0);
     }
 
     function hydrateGameDecimals(state) {
         state.flux = D(state.flux ?? 10);
+        if (!Number.isFinite(state.flux.mantissa) || !Number.isFinite(state.flux.exponent)) {
+            state.flux = new Decimal(10);
+        }
         state.tickspeedBought = Number(state.tickspeedBought) || 0;
         state.tickspeedCost = D(state.tickspeedCost ?? 1000);
+        if (typeof state.autoDims === "boolean") {
+            state.autoDims = Array(9).fill(state.autoDims);
+        } else if (!Array.isArray(state.autoDims)) {
+            state.autoDims = Array(9).fill(false);
+        }
+        state.autoTickspeed = Boolean(state.autoTickspeed || state.autoTick);
         if (!Array.isArray(state.dimensions)) {
             state.dimensions = getDefaultState().dimensions;
         }
@@ -131,8 +124,8 @@ button>
             flux: new Decimal(10),
             tickspeedBought: 0,
             tickspeedCost: new Decimal(1000),
-            autoDims: false,
-            autoTick: false,
+            autoDims: Array(9).fill(false),
+            autoTickspeed: false,
             dimensions: [
                 { name: "Tier 1 Transmuter", count: new Decimal(0), bought: 0, cost: new Decimal(10), costMult: 1.5, mult: new Decimal(1) },
                 { name: "Tier 2 Transmuter", count: new Decimal(0), bought: 0, cost: new Decimal(100), costMult: 2.2, mult: new Decimal(1) },
@@ -147,29 +140,38 @@ button>
     function triggerHexEasterEgg() {
         let nextIndex = Math.floor(Math.random() * GAME_PALETTE.length);
         if (typeof initPrestigeState === "function") initPrestigeState();
-        if (nextIndex === lastHexIndex) {
-            nextIndex = (nextIndex + 1) % GAME_PALETTE.length;
-        }
+        if (nextIndex === lastHexIndex) nextIndex = (nextIndex + 1) % GAME_PALETTE.length;
         lastHexIndex = nextIndex;
         const chosen = GAME_PALETTE[nextIndex];
-
         const titleEl = document.getElementById("gameTitle");
         const badgeEl = document.getElementById("hexBadge");
-
         titleEl.style.color = chosen.hex;
         badgeEl.style.color = chosen.hex;
         badgeEl.style.borderColor = chosen.hex;
         badgeEl.innerText = chosen.hex + " (" + chosen.name + ")";
         badgeEl.classList.add("visible");
+        if (chosen.hex === "#F0883E") triggerAmberEasterEgg();
+    }
+
+    function triggerAmberEasterEgg() {
+        applyTheme("amber");
+        const badgeEl = document.getElementById("hexBadge");
+        if (badgeEl) {
+            badgeEl.style.color = "#F0883E";
+            badgeEl.style.borderColor = "#F0883E";
+            badgeEl.innerText = "#F0883E (Automator Amber)";
+            badgeEl.classList.add("visible");
+        }
     }
 
     function formatNum(num) {
         const d = D(num);
-        if (d.exponent >= 9e15) return "∞ INFINITY";
+        if (!Number.isFinite(d.exponent) || d.exponent >= 9e15) return "∞ INFINITY";
         if (d.lt(1000)) return Math.floor(d.toNumber()).toString();
-        const tier = Math.floor(d.log10() / 3);
+        const logVal = Number(d.log10());
+        const tier = Math.floor(logVal / 3);
         if (tier >= SUFFIXES.length) {
-            const exp = Math.floor(d.log10());
+            const exp = Math.floor(logVal);
             const mant = d.mantissa * Math.pow(10, d.exponent - exp);
             return mant.toFixed(2) + "e" + exp;
         }
@@ -180,7 +182,8 @@ button>
         cyber:   { accent: "#58a6ff", btn: "#1f6feb", flux: "#3fb950", bg: "#0d1117", panel: "#161b22" },
         matrix:  { accent: "#3fb950", btn: "#238636", flux: "#7ee787", bg: "#061009", panel: "#0d1f12" },
         crimson: { accent: "#ff7b72", btn: "#da3633", flux: "#ffa657", bg: "#14090a", panel: "#211113" },
-        violet:  { accent: "#d2a8ff", btn: "#8957e5", flux: "#79c0ff", bg: "#100b1a", panel: "#191229" }
+        violet:  { accent: "#d2a8ff", btn: "#8957e5", flux: "#79c0ff", bg: "#100b1a", panel: "#191229" },
+        amber:   { accent: "#f0883e", btn: "#d29922", flux: "#ffd54f", bg: "#170f04", panel: "#261908" }
     };
 
     function applyTheme(name) {
@@ -188,7 +191,6 @@ button>
         document.documentElement.style.setProperty("--accent-color", t.accent);
         document.documentElement.style.setProperty("--btn-primary", t.btn);
         document.documentElement.style.setProperty("--flux-color", t.flux);
-
         document.body.style.backgroundColor = t.bg;
         document.getElementById("gameTitle").style.color = t.accent;
         document.getElementById("fluxDisplay").parentElement.style.color = t.flux;
@@ -196,7 +198,6 @@ button>
             el.style.backgroundColor = t.panel;
             el.style.borderColor = t.btn;
         });
-
         localStorage.setItem("transmutersTheme", JSON.stringify({ mode: "preset", name: name }));
     }
 
@@ -204,10 +205,7 @@ button>
         document.documentElement.style.setProperty("--accent-color", hex);
         document.documentElement.style.setProperty("--btn-primary", hex);
         document.getElementById("gameTitle").style.color = hex;
-        document.querySelectorAll(".panel, .top-bar").forEach(function(el) {
-            el.style.borderColor = hex;
-        });
-
+        document.querySelectorAll(".panel, .top-bar").forEach(function(el) { el.style.borderColor = hex; });
         localStorage.setItem("transmutersTheme", JSON.stringify({ mode: "custom", hex: hex }));
     }
 
@@ -220,9 +218,7 @@ button>
                 applyCustomColor(saved.hex);
                 const picker = document.getElementById("customAccentPicker");
                 if (picker) picker.value = saved.hex;
-            } else if (saved.name) {
-                applyTheme(saved.name);
-            }
+            } else if (saved.name) applyTheme(saved.name);
         } catch (e) {}
     }
     loadSavedTheme();
@@ -233,8 +229,6 @@ button>
         ui.tickMult = document.getElementById("tickMultDisplay");
         ui.tickCost = document.getElementById("tickCostDisplay");
         ui.buyTickBtn = document.getElementById("buyTickBtn");
-        ui.autoDimBtn = document.getElementById("autoDimBtn");
-        ui.autoTickBtn = document.getElementById("autoTickBtn");
         ui.dims = [];
 
         const container = document.getElementById("dimensionsContainer");
@@ -265,41 +259,41 @@ button>
         });
     }
 
-   function manualTransmute() {
-    const clickMult = typeof getChallengeManualMultiplier === "function" ? getChallengeManualMultiplier() : 1;
-    game.flux = D(game.flux).add(clickMult);
-    updateUI();
-}
+    function manualTransmute() {
+        const clickMult = typeof getChallengeManualMultiplier === "function" ? getChallengeManualMultiplier() : 1;
+        game.flux = D(game.flux).add(clickMult);
+        updateUI();
+    }
 
     function buyDim(index, until10) {
-    if (typeof isTierSealedByChallenge === "function" && isTierSealedByChallenge(index)) return;
-    const dim = game.dimensions[index];
-    if (!dim) return;
-    dim.cost = D(dim.cost);
-    dim.count = D(dim.count);
-    dim.mult = D(dim.mult);
-    game.flux = D(game.flux);
+        if (typeof isTierSealedByChallenge === "function" && isTierSealedByChallenge(index)) return;
+        const dim = game.dimensions[index];
+        if (!dim) return;
+        dim.cost = D(dim.cost);
+        dim.count = D(dim.count);
+        dim.mult = D(dim.mult);
+        game.flux = D(game.flux);
 
-    const purchases = until10 ? (10 - (dim.bought % 10)) : 1;
-    const buyTenMult = typeof getChallengeBuyTenMultiplier === "function" ? getChallengeBuyTenMultiplier() : 2;
-    let hitTen = false;
+        const purchases = until10 ? (10 - (dim.bought % 10)) : 1;
+        const buyTenMult = typeof getChallengeBuyTenMultiplier === "function" ? getChallengeBuyTenMultiplier() : 2;
+        let hitTen = false;
 
-    for (let i = 0; i < purchases; i++) {
-        if (game.flux.lt(dim.cost)) break;
-        game.flux = game.flux.sub(dim.cost);
-        dim.count = dim.count.add(1);
-        dim.bought += 1;
-        dim.cost = dim.cost.mul(dim.costMult);
-        if (dim.bought % 10 === 0) {
-            hitTen = true;
-            dim.mult = dim.mult.mul(buyTenMult);
-            const logScale = 1 + (0.08 * Math.log2(dim.bought));
-            dim.costMult = Number((dim.costMult * logScale).toFixed(3));
+        for (let i = 0; i < purchases; i++) {
+            if (game.flux.lt(dim.cost)) break;
+            game.flux = game.flux.sub(dim.cost);
+            dim.count = dim.count.add(1);
+            dim.bought += 1;
+            dim.cost = dim.cost.mul(dim.costMult);
+            if (dim.bought % 10 === 0) {
+                hitTen = true;
+                dim.mult = dim.mult.mul(buyTenMult);
+                const logScale = 1 + (0.08 * Math.log2(dim.bought));
+                dim.costMult = Number((dim.costMult * logScale).toFixed(3));
+            }
         }
+        if (typeof onChallengePurchase === "function") onChallengePurchase(index, hitTen);
+        updateUI();
     }
-    if (typeof onChallengePurchase === "function") onChallengePurchase(index, hitTen);
-    updateUI();
-}
 
     function buyTickspeed() {
         if (typeof hasChallengeModifier === "function" && hasChallengeModifier("c1")) return;
@@ -312,26 +306,34 @@ button>
         updateUI();
     }
 
-    function toggleAuto(type) {
-        if (type === "dims") game.autoDims = !game.autoDims;
-        if (type === "tick") game.autoTick = !game.autoTick;
-        updateUI();
+    function getTickMultiplier() {
+        const chTick = typeof getChallengeTickspeedMultiplier === "function" ? getChallengeTickspeedMultiplier() : 1;
+        const litho = typeof window.getLithoGlobalMultipliers === "function" ? window.getLithoGlobalMultipliers() : { tickspeedMult: 1 };
+        const raw = new Decimal(1.15).pow(game.tickspeedBought).mul(chTick).mul(litho.tickspeedMult || 1);
+        return typeof applyTickspeedCap === "function" ? applyTickspeedCap(raw) : raw;
     }
 
-    function getTickMultiplier() {
-    const chTick = typeof getChallengeTickspeedMultiplier === "function" ? getChallengeTickspeedMultiplier() : 1;
-    const raw = new Decimal(1.15).pow(game.tickspeedBought).mul(chTick);
-    return typeof applyTickspeedCap === "function" ? applyTickspeedCap(raw) : raw;
-}
+    function getCombinedGlobalBoost() {
+        const tickMult = getTickMultiplier();
+        const flashMult = D(typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1);
+        const oemMult = D(typeof window.getOemGlobalMultiplier === "function" ? window.getOemGlobalMultiplier() : 1);
+        const litho = typeof window.getLithoGlobalMultipliers === "function" ? window.getLithoGlobalMultipliers() : { fluxMult: new Decimal(1), fluxExp: 1 };
+        let total = tickMult.mul(flashMult).mul(oemMult).mul(D(litho.fluxMult || 1));
+        if (litho.fluxExp && litho.fluxExp > 1 && total.gt(1)) {
+            const expVal = Number(total.log10()) * Number(litho.fluxExp);
+            if (Number.isFinite(expVal)) total = new Decimal("1e" + Math.floor(expVal));
+        }
+        return total;
+    }
 
     function updateUI() {
         const lagMs = typeof getChallengeUiLagMs === "function" ? getChallengeUiLagMs() : 0;
-if (lagMs > 0) {
-    const now = Date.now();
-    if (window._lastLagUi && (now - window._lastLagUi) < lagMs) return;
-    window._lastLagUi = now;
-}
-        if (!ui.fps && typeof buildUI === "function") buildUI();
+        if (lagMs > 0) {
+            const now = Date.now();
+            if (window._lastLagUi && (now - window._lastLagUi) < lagMs) return;
+            window._lastLagUi = now;
+        }
+        if (!ui.fps || ui.dims.length !== game.dimensions.length) buildUI();
         hydrateGameDecimals(game);
 
         const isBroken = Boolean(game.infinityBroken) || (Array.isArray(game.flashUpgrades) && game.flashUpgrades.includes("u5"));
@@ -340,10 +342,9 @@ if (lagMs > 0) {
         }
 
         const tickMult = getTickMultiplier();
-        const flashMult = D(typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1);
-        const oemMult = D(typeof window.getOemGlobalMultiplier === "function" ? window.getOemGlobalMultiplier() : 1);
+        const globalBoost = getCombinedGlobalBoost();
         const dim1 = game.dimensions[0];
-        const fps = dim1.count.mul(dim1.mult).mul(tickMult).mul(flashMult).mul(oemMult);
+        const fps = dim1.count.mul(dim1.mult).mul(globalBoost);
 
         ui.flux.innerText = formatNum(game.flux);
         ui.fps.innerText = formatNum(fps);
@@ -352,16 +353,7 @@ if (lagMs > 0) {
         const c1Capped = typeof hasChallengeModifier === "function" && hasChallengeModifier("c1");
         ui.buyTickBtn.disabled = c1Capped || game.flux.lt(game.tickspeedCost);
 
-        ui.autoDimBtn.innerText = game.autoDims ? "ON" : "OFF";
-        ui.autoDimBtn.style.background = game.autoDims ? "#238636" : "#d29922";
-        ui.autoDimBtn.style.color = game.autoDims ? "#ffffff" : "#0d1117";
-
-        ui.autoTickBtn.innerText = game.autoTick ? "ON" : "OFF";
-        ui.autoTickBtn.style.background = game.autoTick ? "#238636" : "#d29922";
-        ui.autoTickBtn.style.color = game.autoTick ? "#ffffff" : "#0d1117";
-
         game.dimensions.forEach(function(dim, i) {
-                    game.dimensions.forEach(function(dim, i) {
             const el = ui.dims[i];
             if (!el) return;
             const sealed = typeof isTierSealedByChallenge === "function" && isTierSealedByChallenge(i);
@@ -372,7 +364,7 @@ if (lagMs > 0) {
             el.btn1.disabled = sealed || game.flux.lt(dim.cost);
             el.btn10.disabled = sealed || game.flux.lt(dim.cost);
         });
-    })};
+    }
 
     function saveGame() {
         localStorage.setItem("transmutersV1Save", JSON.stringify(game));
@@ -391,19 +383,17 @@ if (lagMs > 0) {
     setInterval(function() {
         hydrateGameDecimals(game);
         const dt = 0.05;
-        const tickMult = getTickMultiplier();
-        const flashMult = D(typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1);
-        const oemMult = D(typeof window.getOemGlobalMultiplier === "function" ? window.getOemGlobalMultiplier() : 1);
+        const globalBoost = getCombinedGlobalBoost();
 
         for (let i = 1; i < game.dimensions.length; i++) {
             const higherDim = game.dimensions[i];
             const cascadeFactor = (0.25 / Math.pow(i, 1.35)) * dt;
-            const prod = higherDim.count.mul(higherDim.mult).mul(tickMult).mul(flashMult).mul(oemMult).mul(cascadeFactor);
+            const prod = higherDim.count.mul(higherDim.mult).mul(globalBoost).mul(cascadeFactor);
             game.dimensions[i - 1].count = game.dimensions[i - 1].count.add(prod);
         }
 
         const dim1 = game.dimensions[0];
-        const fluxGain = dim1.count.mul(dim1.mult).mul(tickMult).mul(flashMult).mul(oemMult).mul(dt);
+        const fluxGain = dim1.count.mul(dim1.mult).mul(globalBoost).mul(dt);
         game.flux = game.flux.add(fluxGain);
 
         const isBroken = Boolean(game.infinityBroken) || (Array.isArray(game.flashUpgrades) && game.flashUpgrades.includes("u5"));
@@ -413,16 +403,6 @@ if (lagMs > 0) {
 
         updateUI();
     }, 50);
-
-    setInterval(function() {
-        hydrateGameDecimals(game);
-        if (game.autoTick && game.flux.gte(game.tickspeedCost)) buyTickspeed();
-        if (game.autoDims) {
-            for (let i = game.dimensions.length - 1; i >= 0; i--) {
-                if (game.flux.gte(game.dimensions[i].cost)) buyDim(i, false);
-            }
-        }
-    }, 250);
 
     setInterval(saveGame, 5000);
 </script>
@@ -440,8 +420,9 @@ if (lagMs > 0) {
 <script src="js/infinity-bar.js"></script>
 <script src="js/challenges.js"></script>
 <script src="js/achievements.js"></script>
-<script src="js/changelog.js"></script>
 <script src="js/customize.js"></script>
 <script src="js/oem.js"></script>
+<script src="js/autobuyers.js"></script>
+<script src="loader.js"></script>
 </body>
 </html>

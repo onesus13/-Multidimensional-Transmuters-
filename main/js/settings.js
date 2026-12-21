@@ -12,9 +12,7 @@
 
     function loadProfilesMeta() {
         let meta = null;
-        try {
-            meta = JSON.parse(localStorage.getItem(PROFILES_KEY) || "null");
-        } catch (e) {}
+        try { meta = JSON.parse(localStorage.getItem(PROFILES_KEY) || "null"); } catch (e) {}
         if (!Array.isArray(meta) || meta.length !== 4) {
             meta = [
                 { id: 0, name: "vibecoder (✅)",        avatar: "👨‍💻" },
@@ -53,8 +51,7 @@
         if (!raw) return typeof getDefaultState === "function" ? getDefaultState() : {};
         try {
             const parsed = JSON.parse(raw);
-            if (typeof hydrateGameDecimals === "function") return hydrateGameDecimals(parsed);
-            return parsed;
+            return typeof hydrateGameDecimals === "function" ? hydrateGameDecimals(parsed) : parsed;
         } catch (e) {
             return typeof getDefaultState === "function" ? getDefaultState() : {};
         }
@@ -83,7 +80,7 @@
 
     window.renameSaveProfile = function(slotId) {
         const meta = loadProfilesMeta();
-        const current = meta[slotId] ? meta[slotId].name : (HACKER_PROFILES[slotId].name);
+        const current = meta[slotId] ? meta[slotId].name : HACKER_PROFILES[slotId].name;
         const nextName = prompt("Enter profile name (max 22 chars):", current);
         if (!nextName) return;
         meta[slotId].name = nextName.trim().slice(0, 22) || current;
@@ -123,13 +120,13 @@
                     : (HACKER_PROFILES[idx] ? HACKER_PROFILES[idx].name : prof.name);
 
                 card.innerHTML =
-                    '<div style="width:84px; height:84px; overflow:hidden; border:2px solid ' + (isCurrent ? '#3fb950' : '#30363d') + '; margin:0 auto 8px; background:#000; border-radius:4px;">' +
+                    '<div style="width:72px; height:72px; overflow:hidden; border:2px solid ' + (isCurrent ? '#3fb950' : '#30363d') + '; margin:0 auto 6px; background:#000;">' +
                         '<img src="assets/hacker.jpg" alt="Transmuter" style="width:100%; height:100%; object-fit:cover; display:block; ' + (HACKER_PROFILES[idx] ? HACKER_PROFILES[idx].style : '') + '">' +
                     '</div>' +
-                    '<div style="font-weight:bold; color:' + (isCurrent ? '#58a6ff' : '#c9d1d9') + '; margin-bottom:4px;">' + displayName + '</div>' +
+                    '<div style="font-weight:bold; font-size:13px; color:' + (isCurrent ? '#58a6ff' : '#c9d1d9') + '; margin-bottom:2px;">' + displayName + '</div>' +
                     '<div style="font-size:11px; color:#8b949e; margin-bottom:8px;">' + getSlotPreviewText(idx) + '</div>' +
                     '<div style="display:flex; gap:6px; justify-content:center;">' +
-                        '<button data-switch="' + idx + '" style="background:' + (isCurrent ? '#1f4e2e' : '#000') + '; color:' + (isCurrent ? '#3fb950' : '#fff') + '; padding:3px 8px; font-size:11px; cursor:pointer;">' + (isCurrent ? '✅ Active' : '▶️ Play') + '</button>' +
+                        '<button data-switch="' + idx + '" style="background:#000; color:' + (isCurrent ? '#3fb950' : '#fff') + '; padding:3px 8px; font-size:11px; cursor:pointer;">' + (isCurrent ? '✅ Active' : '▶️ Play') + '</button>' +
                         '<button data-rename="' + idx + '" style="background:#000; color:#8b949e; padding:3px 8px; font-size:11px; cursor:pointer;">✏️ Rename</button>' +
                     '</div>';
 
@@ -188,101 +185,84 @@
         tabBar.appendChild(settingsTabBtn);
     }
 
-    const dimsEl = document.getElementById("dimensionsList") ? document.getElementById("dimensionsList") : document.getElementById("flash-btn");
-    const gameWrapper = dimsEl && dimsEl.closest(".panel") ? dimsEl.closest(".panel").parentElement : null;
-
     let settingsView = document.getElementById("settingsView");
     if (!settingsView) {
+        const container = document.getElementById("contentArea") || document.body;
         settingsView = document.createElement("div");
         settingsView.id = "settingsView";
         settingsView.className = "panel";
         settingsView.style.display = "none";
-        if (gameWrapper && gameWrapper.parentElement) {
-            gameWrapper.parentElement.insertBefore(settingsView, gameWrapper.nextSibling);
-        } else {
-            document.body.appendChild(settingsView);
-        }
+        container.appendChild(settingsView);
     }
 
-    const vanillaBtn = "background:#000000; color:#ffffff; padding:5px 10px; font-family:inherit; font-size:13.3333px; cursor:pointer;";
+    const vanillaBtn = "background:#000000; color:#ffffff; padding:5px 10px; font-family:inherit; font-size:13px; cursor:pointer;";
 
     settingsView.innerHTML =
-        '<div class="panel-header" style="display:flex; justify-content:space-between; align-items:center;">' +
-            '<span>⚙️ Dimensional Settings & Save Profiles</span>' +
-            '<button id="openWhoModalBtn" style="' + vanillaBtn + ' color:#58a6ff;">👤 Who\'s Transmuting?</button>' +
+        '<div class="panel-header">' +
+            '<span id="settingsEasterHeader" style="cursor:pointer;" title="👤 Who\'s Transmuting?">⚙️ System Configuration & Storage</span>' +
         '</div>' +
 
         '<div class="control-block">' +
-            '<div class="control-title">👤 Transmuter Save Profiles (4 Slots)</div>' +
-            '<div class="control-desc">Switch between 4 independent save slots anytime. Your progress auto-saves to the active slot.</div>' +
-            '<div id="settingsProfilesGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;"></div>' +
-        '</div>' +
-
-        '<div class="control-block">' +
-            '<div class="control-title">🔢 Number Notation</div>' +
-            '<div id="settingsNotationSlot"></div>' +
-        '</div>' +
-
-        '<div class="control-block">' +
-            '<div class="control-title">🎨 Visuals, Audio & Community</div>' +
+            '<div class="control-title">🎨 Display, Notation, Audio & Community</div>' +
+            '<div class="control-desc">Customize number formatting, visual effects, bullet comments, and audio.</div>' +
+            '<div id="settingsNotationSlot" style="margin-bottom:10px;"></div>' +
+            '<div id="settingsBulletSlot" style="margin-bottom:12px;"></div>' +
             '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
                 '<button id="muteAudioBtn" style="' + vanillaBtn + '">🔊 Sound: ON</button>' +
-                '<button id="openCssConsoleBtn" style="' + vanillaBtn + ' color:#d2a8ff;">🖌️ UI & CSS Customizer</button>' +
-                '<button id="discordLinkBtn" style="background:#1b2240; color:#79c0ff; padding:5px 10px; font-family:inherit; font-size:13.3333px; cursor:pointer;">💬 Join Official Discord ↗</button>' +
+                '<button id="openCssConsoleBtn" style="' + vanillaBtn + ' color:#d2a8ff;">🖌️ UI & Live CSS Customizer</button>' +
+                '<button id="discordLinkBtn" style="' + vanillaBtn + ' color:#79c0ff;">💬 Official Discord ↗</button>' +
             '</div>' +
         '</div>' +
 
         '<div class="control-block" style="margin-bottom:0;">' +
-            '<div class="control-title">💾 Save Management & .MTD File Backup</div>' +
-            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">' +
+            '<div class="control-title">💾 Save Profiles & .MTD Backup</div>' +
+            '<div class="control-desc">Select an active Transmuter profile slot or export/import .MTD save backups.</div>' +
+            '<div id="settingsProfilesGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px;"></div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">' +
                 '<button id="manualSaveBtn" style="' + vanillaBtn + '">💾 Save Now</button>' +
-                '<button id="downloadMtdBtn" style="' + vanillaBtn + ' color:#3fb950;">⬇️ Download .MTD File</button>' +
-                '<button id="uploadMtdBtn" style="' + vanillaBtn + ' color:#58a6ff;">⬆️ Load .MTD File</button>' +
-                '<button id="exportSaveBtn" style="' + vanillaBtn + '">📤 Copy Text Code</button>' +
-                '<button id="importSaveBtn" style="' + vanillaBtn + '">📥 Import Text Code</button>' +
-                '<button id="safeHardResetBtn" style="background:#3a0d0d; color:#ff7b72; padding:5px 10px; font-family:inherit; font-size:13.3333px; cursor:pointer;">🗑️ Hard Reset Slot</button>' +
+                '<button id="downloadMtdBtn" style="' + vanillaBtn + ' color:#3fb950;">⬇️ Export .MTD</button>' +
+                '<button id="uploadMtdBtn" style="' + vanillaBtn + ' color:#58a6ff;">⬆️ Import .MTD</button>' +
+                '<button id="toggleLegacySaveBtn" style="' + vanillaBtn + ' color:#8b949e;">📋 Legacy Text Code ▾</button>' +
+                '<button id="safeHardResetBtn" style="background:#3a0d0d; color:#ff7b72; padding:5px 10px; font-family:inherit; font-size:13px; cursor:pointer;">🗑️ Hard Reset Slot</button>' +
             '</div>' +
             '<input type="file" id="mtdFileInput" accept=".mtd,.txt,.json" style="display:none;">' +
-            '<textarea id="saveBox" rows="3" placeholder="Paste Base64 save code here or click Copy Text Code..." style="width:100%; box-sizing:border-box; background:#0d1117; color:#c9d1d9; border:1px solid #30363d; padding:8px; font-family:monospace; font-size:11px;"></textarea>' +
-            '<div id="saveStatus" style="font-size:12px; color:#3fb950; margin-top:6px;"></div>' +
+            '<div id="legacySaveDrawer" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #30363d;">' +
+                '<div style="display:flex; gap:8px; margin-bottom:6px;">' +
+                    '<button id="exportSaveBtn" style="' + vanillaBtn + '">📤 Copy Base64</button>' +
+                    '<button id="importSaveBtn" style="' + vanillaBtn + '">📥 Load Base64</button>' +
+                '</div>' +
+                '<textarea id="saveBox" rows="3" placeholder="Base64 save string..." style="width:100%; box-sizing:border-box; background:#0d1117; color:#c9d1d9; border:1px solid #30363d; padding:8px; font-family:monospace; font-size:11px;"></textarea>' +
+            '</div>' +
+            '<div id="saveStatus" style="font-size:12px; color:#3fb950; margin-top:8px;"></div>' +
         '</div>';
 
+    document.getElementById("settingsEasterHeader").onclick = window.openProfileSelectorModal;
     renderProfileCards();
 
-    const notationSelect = document.getElementById("notationSelect");
-    if (notationSelect && notationSelect.parentElement) {
-        document.getElementById("settingsNotationSlot").appendChild(notationSelect.parentElement);
-    }
-
-    function setSettingsVisible(visible) {
-        if (gameWrapper) gameWrapper.style.display = visible ? "none" : "";
-        const statsView = document.getElementById("statsView");
-        if (visible && statsView) statsView.style.display = "none";
-        settingsView.style.display = visible ? "block" : "none";
-        if (visible) renderProfileCards();
-
-        const allTabs = tabBar.querySelectorAll(".tab-btn");
-        for (let i = 0; i < allTabs.length; i++) {
-            allTabs.item(i).classList.remove("active");
+    function organizeVisualControls() {
+        const notationSelect = document.getElementById("notationSelect");
+        const notationSlot = document.getElementById("settingsNotationSlot");
+        if (notationSelect && notationSlot && !notationSlot.contains(notationSelect)) {
+            notationSlot.appendChild(notationSelect.parentElement || notationSelect);
         }
-        if (visible) settingsTabBtn.classList.add("active");
-        const flashView = document.getElementById("flashUpgradesPanel");
-        if (visible && flashView) flashView.style.display = "none";
-    }
-
-    settingsTabBtn.addEventListener("click", function(e) {
-        e.stopImmediatePropagation();
-        setSettingsVisible(settingsView.style.display !== "block");
-    });
-
-    tabBar.addEventListener("click", function(e) {
-        const btn = e.target.closest(".tab-btn");
-        if (btn && btn.id !== "settingsTabBtn") {
-            setSettingsVisible(false);
+        const bulletSlot = document.getElementById("settingsBulletSlot");
+        if (bulletSlot) {
+            Array.from(settingsView.children).forEach(function(child) {
+                if (/bullet|danmaku|bilibili/i.test(child.textContent) && !child.contains(bulletSlot) && child.id !== "settingsEasterHeader") {
+                    bulletSlot.appendChild(child);
+                }
+            });
         }
-    });
+    }
+    organizeVisualControls();
+    new MutationObserver(organizeVisualControls).observe(settingsView, { childList: true });
 
-    document.getElementById("openWhoModalBtn").onclick = window.openProfileSelectorModal;
+    document.getElementById("toggleLegacySaveBtn").onclick = function() {
+        const drawer = document.getElementById("legacySaveDrawer");
+        const open = drawer.style.display === "none";
+        drawer.style.display = open ? "block" : "none";
+        this.innerText = open ? "📋 Legacy Text Code ▴" : "📋 Legacy Text Code ▾";
+    };
 
     window.gameMuted = localStorage.getItem("transmutersMuted") === "true";
     const muteBtn = document.getElementById("muteAudioBtn");
@@ -294,7 +274,7 @@
     };
 
     document.getElementById("discordLinkBtn").onclick = function() {
-        window.open("https://discord.gg/2fz5JCGdZ", "_blank", "noopener");
+        window.open("https://discord.gg", "_blank", "noopener");
     };
 
     const statusEl = document.getElementById("saveStatus");
@@ -332,14 +312,11 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        statusEl.innerText = "⬇️ Downloaded MultidimensionalTransmuters_Slot" + slot + ".mtd!";
+        statusEl.innerText = "⬇️ Exported MultidimensionalTransmuters_Slot" + slot + ".mtd!";
     };
 
     const mtdInput = document.getElementById("mtdFileInput");
-    document.getElementById("uploadMtdBtn").onclick = function() {
-        mtdInput.click();
-    };
-
+    document.getElementById("uploadMtdBtn").onclick = function() { mtdInput.click(); };
     mtdInput.onchange = function(e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -362,7 +339,7 @@
         if (typeof window.saveGame === "function") window.saveGame();
         saveBox.value = btoa(unescape(encodeURIComponent(JSON.stringify(game))));
         saveBox.select();
-        statusEl.innerText = "📤 Save code ready! Press Ctrl+C to copy.";
+        statusEl.innerText = "📤 Base64 save code ready! Press Ctrl+C to copy.";
     };
 
     document.getElementById("importSaveBtn").onclick = function() {
@@ -387,17 +364,20 @@
                 resetArmed = false;
                 resetBtn.innerText = "🗑️ Hard Reset Slot";
             }, 4000);
-                 } else {
-         const slot = getActiveSlot();
-         if (typeof getDefaultState === "function" && window.game) {
-             const fresh = getDefaultState();
-             Object.keys(game).forEach(function(k) { delete game[k]; });
-             Object.assign(game, fresh);
-         }
-         window.saveGame = function() {};
-         localStorage.removeItem(getSlotStorageKey(slot));
-         localStorage.removeItem("transmutersV1Save");
-         location.reload();
+        } else {
+            if (typeof getDefaultState === "function" && window.game) {
+                const fresh = getDefaultState();
+                Object.keys(game).forEach(function(k) { delete game[k]; });
+                Object.assign(game, fresh);
+                if (typeof hydrateGameDecimals === "function") hydrateGameDecimals(game);
+                if (typeof window.saveGame === "function") window.saveGame();
+                if (typeof buildUI === "function") buildUI();
+                if (typeof updateUI === "function") updateUI();
+                renderProfileCards();
+                statusEl.innerText = "🗑️ Active save slot wiped cleanly!";
+            }
+            resetArmed = false;
+            resetBtn.innerText = "🗑️ Hard Reset Slot";
         }
-    }
+    };
 })();

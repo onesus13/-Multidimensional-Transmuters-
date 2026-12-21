@@ -206,7 +206,7 @@
             box.innerHTML =
                 '<div style="font-weight:bold; color:#58a6ff; margin-bottom:4px;">Dimensional Breakthrough: ' + nextDim.name + '</div>' +
                 '<div style="font-size:12px; color:#8b949e; margin-bottom:10px;">Permanently unlocks Tier ' + nextDim.tier + ' (Base Cost: ' + formatNum(nextDim.baseCost) + ' Flux)</div>' +
-                '<button onclick="unlockExtraDimension(' + nextDim.tier + ')" ' + (canAfford ? '' : 'disabled') + '>Unlock — ' + formatNum(nextDim.unlockCost) + ' Cores</button>';
+                '<button onclick="unlockExtraDimension(' + nextDim.tier + ')" ' + (canAfford ? '' : 'disabled') + '>Unlock — ' + formatNum(nextDim.unlockCost) + ' Flash Cores</button>';
         }
     }
 

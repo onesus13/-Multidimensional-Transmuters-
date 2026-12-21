@@ -40,27 +40,34 @@ body {
     position: sticky;
     top: 20px;
 }
-.tab-btn, #tabMainBtn {
-    width: 100%;
-    text-align: left;
+.tab-btn {
     background: #000000;
     color: #ffffff;
-    padding: 4px 8px;
+    border: 2px outset #8e8e8e;
+    border-radius: 2px;
+    padding: 4px 10px;
     font-family: inherit;
     font-size: 13.3333px;
-    font-weight: normal;
+    text-align: left;
     cursor: pointer;
 }
 
-.tab-btn:hover, #tabMainBtn:hover {
-    background: #161b22;
+.tab-btn:hover {
+    background: #141414;
+    border-color: #b5b5b5;
 }
 
-.tab-btn.active, #tabMainBtn.active {
-    background: var(--accent-blue, var(--accent-color, #25b8ff));
+.tab-btn:active {
+    border-style: inset;
+}
+
+.tab-btn.active {
+    background: #38bdf8;
     color: #000000;
+    border: 2px inset #7dd3fc;
     font-weight: bold;
 }
+
 #contentArea {
     flex: 1;
     min-width: 0;
@@ -240,9 +247,11 @@ button:disabled {
 #statsView .control-block {
     border-color: #39ff14 !important;
 }
+
 #contentArea > .panel:empty {
     display: none !important;
 }
+
 #flash-btn {
     width: 100%;
     padding: 5px 10px;

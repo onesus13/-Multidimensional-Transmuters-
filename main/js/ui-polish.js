@@ -7,7 +7,59 @@
         return origInsertBefore.call(this, newNode, refNode);
     };
 })();
+
 (function() {
+    const LEGACY_MAP = {
+        tabMainBtn:      { panelId: "mainLayout",          display: "grid",  render: null },
+        tabOemCores:     { panelId: "oemCoresPanel",       display: "block", render: () => window.renderOemCores && window.renderOemCores() },
+        tabFlash:        { panelId: "flashUpgradesPanel",  display: "block", render: () => window.renderFlashUpgrades && window.renderFlashUpgrades() },
+        settingsTabBtn:  { panelId: "settingsView",        display: "block", render: null },
+        statsTabBtn:     { panelId: "statsView",           display: "block", render: null },
+        tabChallenges:   { panelId: "challengesPanel",     display: "block", render: () => window.renderChallenges && window.renderChallenges() },
+        tabAchievements: { panelId: "achievementsPanel",   display: "block", render: () => window.renderAchievements && window.renderAchievements() },
+        tabLitho:        { panelId: "lithoPanel",          display: "block", render: () => window.renderLithoBoard && window.renderLithoBoard() },
+        tabGalaxies:     { panelId: "galaxiesPanel",       display: "block", render: () => window.renderRamGalaxies && window.renderRamGalaxies() },
+        tabAutobuyers:   { panelId: "autobuyersPanel",     display: "block", render: () => window.autobuyerController && window.autobuyerController.renderAutobuyersPanel() }
+    };
+
+    const customTabs = {};
+
+    window.registerGameTab = function(cfg) {
+        if (!cfg || !cfg.btnId) return;
+        customTabs[cfg.btnId] = cfg;
+        updateProgressiveTabs();
+    };
+
+    function resolveTabConfig(btnOrKey) {
+        let btn = typeof btnOrKey === "string" ? document.getElementById(btnOrKey) : btnOrKey;
+        if (!btn && typeof btnOrKey === "string") {
+            const byKey = Object.keys(LEGACY_MAP).find(k => k.toLowerCase().includes(btnOrKey.toLowerCase()));
+            if (byKey) btn = document.getElementById(byKey);
+        }
+        const id = btn ? btn.id : String(btnOrKey || "tabMainBtn");
+
+        if (customTabs[id]) return { btn, id, ...customTabs[id] };
+        if (LEGACY_MAP[id]) return { btn, id, ...LEGACY_MAP[id] };
+
+        // Convention auto-discovery: tabMyFeature -> myFeaturePanel & window.renderMyFeaturePanel / window.renderMyFeature
+        const explicitPanel = btn && btn.getAttribute("data-panel");
+        const base = id.replace(/^tab/i, "");
+        const camel = base.charAt(0).toLowerCase() + base.slice(1);
+        const pascal = base.charAt(0).toUpperCase() + base.slice(1);
+        const panelId = explicitPanel || (camel + "Panel");
+
+        return {
+            btn,
+            id,
+            panelId,
+            display: id === "tabMainBtn" ? "grid" : "block",
+            render: function() {
+                if (typeof window["render" + pascal + "Panel"] === "function") window["render" + pascal + "Panel"]();
+                else if (typeof window["render" + pascal] === "function") window["render" + pascal]();
+            }
+        };
+    }
+
     function buildSidebarShell() {
         if (document.getElementById("appShell")) return;
         const tabBar = document.querySelector(".tab-bar");
@@ -20,7 +72,7 @@
                 if (mainBtn) {
                     tabBar.insertBefore(mainBtn, child);
                     child.remove();
-                } else if (topBar) {
+                } else if (topBar && !child.querySelector("#customAccentPicker")) {
                     child.classList.add("theme-selector");
                     topBar.appendChild(child);
                 }
@@ -29,7 +81,6 @@
 
         const shell = document.createElement("div");
         shell.id = "appShell";
-
         const contentArea = document.createElement("div");
         contentArea.id = "contentArea";
 
@@ -49,63 +100,62 @@
         const flashes = Number(window.game && game.totalFlashes) || 0;
         const flashUnlocked = log10Flux >= 777 || flashes >= 1 || (Number(window.game && game.flashCores) > 0);
         const challengesUnlocked = flashes >= 1;
+        const lithoUnlocked = Boolean(window.lithoCore && window.lithoCore.isLithoUnlocked());
 
-        const tabOem = document.getElementById("tabOemCores");
+        const tabLitho = document.getElementById("tabLitho");
+        if (tabLitho) tabLitho.style.setProperty("display", lithoUnlocked ? "flex" : "none", "important");
+
+        const tabGalaxies = document.getElementById("tabGalaxies");
+        if (tabGalaxies) tabGalaxies.style.setProperty("display", lithoUnlocked ? "flex" : "none", "important");
+
+        if (window.game && !game.oemTabUnlocked && (
+            (game.flux && game.flux.gte("1e6")) ||
+            (game.oemCores || 0) > 0 ||
+            (game.oemBought || 0) > 0 ||
+            (game.flashCores || 0) > 0
+        )) {
+            game.oemTabUnlocked = true;
+        }
+
         const tabFlash = document.getElementById("tabFlash");
         const tabChallenges = document.getElementById("tabChallenges");
-             if (!game.oemTabUnlocked && (
-    (game.flux && game.flux.gte("1e6")) ||
-    (game.oemCores || 0) > 0 ||
-    (game.oemBought || 0) > 0 ||
-    (game.flashCores || 0) > 0
-)) {
-    game.oemTabUnlocked = true;
-}
-const oemUnlocked = Boolean(game.oemTabUnlocked);
-
         if (tabFlash) tabFlash.style.setProperty("display", flashUnlocked ? "flex" : "none", "important");
         if (tabChallenges) tabChallenges.style.setProperty("display", challengesUnlocked ? "flex" : "none", "important");
+
+        Object.keys(customTabs).forEach(function(btnId) {
+            const cfg = customTabs[btnId];
+            const el = document.getElementById(btnId);
+            if (el && typeof cfg.isUnlocked === "function") {
+                el.style.setProperty("display", cfg.isUnlocked() ? "flex" : "none", "important");
+            }
+        });
     }
 
-    function openTab(targetKey) {
-        const views = {
-            main: document.getElementById("mainLayout"),
-            oem: document.getElementById("oemCoresPanel"),
-            flash: document.getElementById("flashUpgradesPanel"),
-            settings: document.getElementById("settingsView"),
-            stats: document.getElementById("statsView"),
-            challenges: document.getElementById("challengesPanel"),
-            achievements: document.getElementById("achievementsPanel"),
-            changelog: document.getElementById("changelogPanel")
-        };
+    function openTab(btnOrKey) {
+        const cfg = resolveTabConfig(btnOrKey);
+        const targetPanel = document.getElementById(cfg.panelId);
 
-        Object.keys(views).forEach(function(key) {
-            const el = views[key];
-            if (!el) return;
-            if (key === targetKey) {
-                el.style.setProperty("display", key === "main" ? "grid" : "block", "important");
-            } else {
+        // Hide all panels inside #contentArea and known legacy panels
+        document.querySelectorAll("#contentArea > .panel, #mainLayout, #settingsView, #statsView").forEach(function(el) {
+            if (el !== targetPanel) {
                 el.style.setProperty("display", "none", "important");
             }
         });
+        Object.keys(LEGACY_MAP).forEach(function(k) {
+            const p = document.getElementById(LEGACY_MAP[k].panelId);
+            if (p && p !== targetPanel) p.style.setProperty("display", "none", "important");
+        });
 
-        if (targetKey === "oem" && typeof window.renderOemCores === "function") window.renderOemCores();
-        if (targetKey === "flash" && typeof window.renderFlashUpgrades === "function") window.renderFlashUpgrades();
-        if (targetKey === "challenges" && typeof window.renderChallenges === "function") window.renderChallenges();
-        if (targetKey === "achievements" && typeof window.renderAchievements === "function") window.renderAchievements();
-        if (targetKey === "changelog" && typeof window.renderChangelog === "function") window.renderChangelog();
+        if (targetPanel) {
+            targetPanel.style.setProperty("display", cfg.display || "block", "important");
+        }
+        if (typeof cfg.render === "function") {
+            cfg.render();
+        }
 
-        document.querySelectorAll(".tab-btn").forEach(function(btn) {
-            const id = btn.id;
-            const isMatch = (targetKey === "main" && id === "tabMainBtn")
-                || (targetKey === "oem" && id === "tabOemCores")
-                || (targetKey === "flash" && id === "tabFlash")
-                || (targetKey === "settings" && id === "settingsTabBtn")
-                || (targetKey === "stats" && id === "statsTabBtn")
-                || (targetKey === "challenges" && id === "tabChallenges")
-                || (targetKey === "achievements" && id === "tabAchievements")
-                || (targetKey === "changelog" && id === "tabChangelog");
-            btn.classList.toggle("active", isMatch);
+        document.querySelectorAll(".tab-btn").forEach(function(b) {
+            b.classList.toggle("active", b.id === cfg.id);
+            b.removeAttribute("onclick");
         });
     }
 
@@ -113,29 +163,18 @@ const oemUnlocked = Boolean(game.oemTabUnlocked);
     updateProgressiveTabs();
     setInterval(updateProgressiveTabs, 500);
 
-    document.querySelectorAll(".tab-btn").forEach(function(btn) {
-        btn.removeAttribute("onclick");
-    });
-
     document.addEventListener("click", function(e) {
         const btn = e.target.closest(".tab-btn");
         if (!btn) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-
-        if (btn.id === "tabMainBtn") openTab("main");
-        else if (btn.id === "tabOemCores") openTab("oem");
-        else if (btn.id === "tabFlash") openTab("flash");
-        else if (btn.id === "settingsTabBtn") openTab("settings");
-        else if (btn.id === "statsTabBtn") openTab("stats");
-        else if (btn.id === "tabChallenges") openTab("challenges");
-        else if (btn.id === "tabAchievements") openTab("achievements");
-        else if (btn.id === "tabChangelog") openTab("changelog");
+        openTab(btn);
     }, true);
 
     window.switchTab = openTab;
-    openTab("main");
-        const contentArea = document.getElementById("contentArea");
+    openTab("tabMainBtn");
+
+    const contentArea = document.getElementById("contentArea");
     const titleEl = document.getElementById("gameTitle");
     const resBox = document.querySelector(".resource-box");
     if (contentArea && titleEl && resBox && !document.querySelector(".top-bar")) {
@@ -145,7 +184,8 @@ const oemUnlocked = Boolean(game.oemTabUnlocked);
         topBar.appendChild(titleEl);
         topBar.appendChild(resBox);
     }
-        const infBar = document.getElementById("infinityBarWrap");
+
+    const infBar = document.getElementById("infinityBarWrap");
     const topBarEl = document.querySelector(".top-bar");
     if (contentArea && infBar && topBarEl) {
         contentArea.insertBefore(infBar, topBarEl.nextSibling);

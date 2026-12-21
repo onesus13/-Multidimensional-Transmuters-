@@ -24,7 +24,14 @@
         "coded at 1 AM while neighbors argue about parking",
         "Ukrainian engineering: if it works, don't touch it (TEMPFIX)",
         "still cheaper than a bottle of water at a European airport",
-        "surviving off sunflower seeds and exponential multipliers"
+        "surviving off sunflower seeds and exponential multipliers",
+        "wait why did unlocking '译' turn the whole tech tree into Simplified Chinese?!",
+        "50 FLASH CORES, NOT 50 OEM CORES (dear god)",
+        "Sam Altman asking for $7 Trillion to buy Tier 18 RAM Galaxies",
+        "shrinking transistors to Planck scale until quantum tunneling eats 92% of my Flux",
+        "routing Endfield AIC conveyor buses at 12:40 AM on 2 hours of sleep",
+        "One Piece pacing: Beta v0.2 and we haven't even reached the Wano Arc yet",
+        "writing automation scripts so my school potato PC plays the game for me"
     ];
 
     const COLORS = ["#58a6ff", "#3fb950", "#e3b341", "#f778ba", "#a371f7", "#ffffff", "#79c0ff", "#ffa657"];
@@ -129,7 +136,8 @@
             if (game.bulletMode === "off") {
                 layer.innerHTML = "";
             } else {
-                window.spawnBullet("Bullet mode switched to " + game.bulletMode.toUpperCase() + "!", "#58a6ff", true);
+                        const targetHost = document.getElementById("settingsBulletSlot") || settingsView;
+        targetHost.appendChild(row);
             }
             if (typeof saveGame === "function") saveGame();
         });
