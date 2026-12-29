@@ -5,7 +5,10 @@
         "js/litho/litho-ui.js",
         "js/litho/litho-galaxies.js",
         "js/litho/litho-galaxies-ui.js",
-        "js/updater.js"
+        "js/updater.js",
+        "js/graphs.js",
+        "js/requirements.js",
+        "js/flash/cooling.js"
     ];
 
     let loaded = 0;

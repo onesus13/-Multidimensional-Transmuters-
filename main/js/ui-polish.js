@@ -41,7 +41,6 @@
         if (customTabs[id]) return { btn, id, ...customTabs[id] };
         if (LEGACY_MAP[id]) return { btn, id, ...LEGACY_MAP[id] };
 
-        // Convention auto-discovery: tabMyFeature -> myFeaturePanel & window.renderMyFeaturePanel / window.renderMyFeature
         const explicitPanel = btn && btn.getAttribute("data-panel");
         const base = id.replace(/^tab/i, "");
         const camel = base.charAt(0).toLowerCase() + base.slice(1);
@@ -115,12 +114,18 @@
             (game.flashCores || 0) > 0
         )) {
             game.oemTabUnlocked = true;
+        const tabGraphs = document.getElementById("tabGraphs");
+        const graphsUnlocked = window.REQ ? window.REQ.isUnlocked("graphs") : Boolean(Array.isArray(game.lithoNodes) && game.lithoNodes.includes("译") && (Number(game.lithoPackets) || 0) >= 1e6);
+        if (tabGraphs) tabGraphs.style.setProperty("display", graphsUnlocked ? "flex" : "none", "important");
         }
 
         const tabFlash = document.getElementById("tabFlash");
         const tabChallenges = document.getElementById("tabChallenges");
         if (tabFlash) tabFlash.style.setProperty("display", flashUnlocked ? "flex" : "none", "important");
         if (tabChallenges) tabChallenges.style.setProperty("display", challengesUnlocked ? "flex" : "none", "important");
+        const tabGraphs = document.getElementById("tabGraphs");
+        const graphsUnlocked = window.REQ ? window.REQ.isUnlocked("graphs") : Boolean(Array.isArray(game.lithoNodes) && game.lithoNodes.includes("译") && (Number(game.lithoPackets) || 0) >= 1e6);
+        if (tabGraphs) tabGraphs.style.setProperty("display", graphsUnlocked ? "flex" : "none", "important");
 
         Object.keys(customTabs).forEach(function(btnId) {
             const cfg = customTabs[btnId];
@@ -135,7 +140,6 @@
         const cfg = resolveTabConfig(btnOrKey);
         const targetPanel = document.getElementById(cfg.panelId);
 
-        // Hide all panels inside #contentArea and known legacy panels
         document.querySelectorAll("#contentArea > .panel, #mainLayout, #settingsView, #statsView").forEach(function(el) {
             if (el !== targetPanel) {
                 el.style.setProperty("display", "none", "important");

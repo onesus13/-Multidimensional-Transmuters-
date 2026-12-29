@@ -309,6 +309,7 @@
     function getTickMultiplier() {
         const chTick = typeof getChallengeTickspeedMultiplier === "function" ? getChallengeTickspeedMultiplier() : 1;
         const litho = typeof window.getLithoGlobalMultipliers === "function" ? window.getLithoGlobalMultipliers() : { tickspeedMult: 1 };
+        const gMults = typeof window.getGraphMultipliers === "function" ? window.getGraphMultipliers() : { dimMult: 1, tickMult: 1, pktMult: 1 };
         const raw = new Decimal(1.15).pow(game.tickspeedBought).mul(chTick).mul(litho.tickspeedMult || 1);
         return typeof applyTickspeedCap === "function" ? applyTickspeedCap(raw) : raw;
     }
@@ -322,6 +323,9 @@
         if (litho.fluxExp && litho.fluxExp > 1 && total.gt(1)) {
             const expVal = Number(total.log10()) * Number(litho.fluxExp);
             if (Number.isFinite(expVal)) total = new Decimal("1e" + Math.floor(expVal));
+         const coolMult = D(typeof window.getCoolingMultiplier === "function" ? window.getCoolingMultiplier() : 1);
+        const gMults = typeof window.getGraphMultipliers === "function" ? window.getGraphMultipliers() : { dimMult: 1, tickMult: 1, pktMult: 1 };
+        let total = tickMult.mul(flashMult).mul(oemMult).mul(D(litho.fluxMult || 1)).mul(coolMult).mul(D(gMults.dimMult || 1));
         }
         return total;
     }

@@ -1,5 +1,5 @@
 (function() {
-    if (typeof game.bestInfinityPct !== "number") game.bestInfinityPct = 0;
+    if (!Number.isFinite(Number(game.bestInfinityPct))) game.bestInfinityPct = 0;
 
     const barWrap = document.createElement("div");
     barWrap.id = "infinityBarWrap";
@@ -46,7 +46,7 @@
         const goalDec = (activeId && typeof window.getActiveChallengeGoal === "function")
             ? window.getActiveChallengeGoal()
             : new Decimal("7e777");
-        const targetLog = goalDec.log10();
+        const targetLog = Number(goalDec && typeof goalDec.log10 === "function" ? goalDec.log10() : 777.845) || 777.845;
 
         if (titleSpan) {
             if (activeId) {
@@ -69,19 +69,24 @@
             return;
         }
 
-        const totalLog = typeof getLog10Flux === "function"
+        const rawLog = typeof getLog10Flux === "function"
             ? getLog10Flux()
             : (game.flux instanceof Decimal ? game.flux.log10() : (Number(game.flux) > 0 ? Math.log10(Number(game.flux)) : 0));
+        const totalLog = Number(rawLog) || 0;
         const pct = totalLog > 0 ? Math.min(100, Math.max(0, (totalLog / targetLog) * 100)) : 0;
 
+        if (!Number.isFinite(Number(game.bestInfinityPct))) game.bestInfinityPct = 0;
         if (!activeId && pct > game.bestInfinityPct) {
             game.bestInfinityPct = pct;
         }
 
-        fill.style.width = pct.toFixed(2) + "%";
-        txt.innerText = pct.toFixed(2) + "%";
+        const safePct = Number(pct) || 0;
+        const safeBest = Number(game.bestInfinityPct) || 0;
 
-        if (bestFill) bestFill.style.width = (activeId ? pct : game.bestInfinityPct).toFixed(2) + "%";
-        if (bestTxt) bestTxt.innerText = activeId ? "(Challenge Target)" : "(Best: " + game.bestInfinityPct.toFixed(2) + "%)";
+        fill.style.width = safePct.toFixed(2) + "%";
+        txt.innerText = safePct.toFixed(2) + "%";
+
+        if (bestFill) bestFill.style.width = (activeId ? safePct : safeBest).toFixed(2) + "%";
+        if (bestTxt) bestTxt.innerText = activeId ? "(Challenge Target)" : "(Best: " + safeBest.toFixed(2) + "%)";
     }, 150);
 })();
