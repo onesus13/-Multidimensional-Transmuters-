@@ -57,30 +57,32 @@
     overlay.style.fontFamily = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
     overlay.style.transition = "opacity 7s ease";
 
+        const isMob = window.innerWidth <= 768;
+
     overlay.innerHTML =
         '<img id="gtaSlide0" src="' + imgQueue.at(0) + '" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; opacity:1; transition:opacity 1.2s ease-in-out; animation:gtaKenBurns 6s ease-out forwards;">' +
         '<img id="gtaSlide1" src="' + imgQueue.at(1) + '" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity 1.2s ease-in-out;">' +
 
         '<div style="position:absolute; inset:0; background:radial-gradient(circle, rgba(5,7,10,0.15) 45%, rgba(5,7,10,0.88) 100%); pointer-events:none;"></div>' +
-        '<div style="position:absolute; left:0; right:0; bottom:0; height:190px; background:linear-gradient(to top, rgba(5,7,10,0.96), rgba(5,7,10,0)); pointer-events:none;"></div>' +
+        '<div style="position:absolute; left:0; right:0; bottom:0; height:210px; background:linear-gradient(to top, rgba(5,7,10,0.96), rgba(5,7,10,0)); pointer-events:none;"></div>' +
 
-        '<div style="position:absolute; top:24px; left:28px; color:#58a6ff; font-weight:900; font-size:20px; letter-spacing:3px; text-shadow:0 2px 12px rgba(0,0,0,0.9);">|MULTIDIMENSIONAL TRANSMUTERS|</div>' +
+        '<div style="position:absolute; top:' + (isMob ? '18px' : '24px') + '; left:' + (isMob ? '16px' : '28px') + '; right:' + (isMob ? '16px' : 'auto') + '; color:#58a6ff; font-weight:900; font-size:' + (isMob ? '15px' : '20px') + '; letter-spacing:' + (isMob ? '1.5px' : '3px') + '; text-align:' + (isMob ? 'center' : 'left') + '; text-shadow:0 2px 12px rgba(0,0,0,0.9);">|MULTIDIMENSIONAL TRANSMUTERS|</div>' +
 
         '<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;">' +
-            '<button id="gtaEnterBtn" style="pointer-events:auto; display:none; background:rgba(13,17,23,0.92); color:#58a6ff; border:2px solid #58a6ff; border-radius:10px; padding:14px 30px; font-size:16px; font-weight:bold; letter-spacing:2px; cursor:pointer; box-shadow:0 0 25px rgba(88,166,255,0.45);">▶ ENTER REALITY</button>' +
+            '<button id="gtaEnterBtn" style="pointer-events:auto; display:none; background:rgba(13,17,23,0.92); color:#58a6ff; border:2px solid #58a6ff; border-radius:10px; padding:' + (isMob ? '12px 22px' : '14px 30px') + '; font-size:' + (isMob ? '14px' : '16px') + '; font-weight:bold; letter-spacing:2px; cursor:pointer; box-shadow:0 0 25px rgba(88,166,255,0.45);">▶ ENTER REALITY</button>' +
         '</div>' +
 
-        '<div style="position:absolute; bottom:30px; left:32px; max-width:65%;">' +
-            '<div style="font-size:11px; text-transform:uppercase; letter-spacing:2px; color:#58a6ff; margin-bottom:6px; font-weight:bold;">Dimensional Telemetry</div>' +
-            '<div id="gtaQuoteText" style="font-size:16px; color:#e6edf3; text-shadow:0 2px 8px rgba(0,0,0,0.95); transition:opacity 0.5s ease;">' + quoteQueue.at(0) + '</div>' +
+        '<div style="position:absolute; bottom:' + (isMob ? '76px' : '30px') + '; left:' + (isMob ? '16px' : '32px') + '; right:' + (isMob ? '16px' : 'auto') + '; max-width:' + (isMob ? '100%' : '65%') + ';">' +
+            '<div style="font-size:10px; text-transform:uppercase; letter-spacing:2px; color:#58a6ff; margin-bottom:4px; font-weight:bold;">Dimensional Telemetry</div>' +
+            '<div id="gtaQuoteText" style="font-size:' + (isMob ? '13px' : '16px') + '; line-height:1.35; color:#e6edf3; text-shadow:0 2px 8px rgba(0,0,0,0.95); transition:opacity 0.5s ease;">' + quoteQueue.at(0) + '</div>' +
         '</div>' +
 
-        '<div id="gtaStatusBox" style="position:absolute; bottom:30px; right:32px; display:flex; align-items:center; gap:12px;">' +
+        '<div id="gtaStatusBox" style="position:absolute; bottom:' + (isMob ? '22px' : '30px') + '; right:' + (isMob ? '16px' : '32px') + '; display:flex; align-items:center; gap:10px;">' +
             '<div style="text-align:right;">' +
-                '<div style="font-size:12px; font-weight:bold; letter-spacing:1.5px; color:#c9d1d9;">LOADING REALITY</div>' +
-                '<div id="gtaPercentText" style="font-size:13px; color:#3fb950; font-family:monospace;">0%</div>' +
+                '<div style="font-size:11px; font-weight:bold; letter-spacing:1.5px; color:#c9d1d9;">LOADING REALITY</div>' +
+                '<div id="gtaPercentText" style="font-size:12px; color:#3fb950; font-family:monospace;">0%</div>' +
             '</div>' +
-            '<div id="gtaSpinner" style="width:28px; height:28px; border:3px solid rgba(88,166,255,0.25); border-top-color:#58a6ff; border-radius:50%; animation:gtaSpin 0.9s linear infinite;"></div>' +
+            '<div id="gtaSpinner" style="width:24px; height:24px; border:3px solid rgba(88,166,255,0.25); border-top-color:#58a6ff; border-radius:50%; animation:gtaSpin 0.9s linear infinite;"></div>' +
         '</div>';
 
     document.body.appendChild(overlay);

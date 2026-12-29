@@ -1,8 +1,7 @@
 (function() {
-    if (!game.bulletMode) game.bulletMode = "chill"; 
+    if (!game.bulletMode) game.bulletMode = "chill";
 
     const QUOTES = [
- 
         "Built by a 10th grader between algebra and lunch break",
         "1.9 MB budget and still runs on a school potato PC",
         "TEMPFIX holding the multiverse together with blue electrical tape",
@@ -30,8 +29,15 @@
         "Sam Altman asking for $7 Trillion to buy Tier 18 RAM Galaxies",
         "shrinking transistors to Planck scale until quantum tunneling eats 92% of my Flux",
         "routing Endfield AIC conveyor buses at 12:40 AM on 2 hours of sleep",
-        "One Piece pacing: Beta v0.2 and we haven't even reached the Wano Arc yet",
+        "One Piece pacing: Beta v0.3 and we haven't even reached the Wano Arc yet",
         "writing automation scripts so my school potato PC plays the game for me"
+    ];
+
+    const GENIE_QUOTES = [
+        "🧞 YOUR WISH IS GRANTED... 10% MORE TICKSPEED",
+        "🧞 bro really rubbed the CPU heatsink for 1.79e308 Flux",
+        "🧞 3 wishes left: [1] Tier 9 [2] No Softcaps [3] More Sleep",
+        "🧞 MIRROR DIMENSION: read this backwards if you dare"
     ];
 
     const COLORS = ["#58a6ff", "#3fb950", "#e3b341", "#f778ba", "#a371f7", "#ffffff", "#79c0ff", "#ffa657"];
@@ -48,52 +54,66 @@
     layer.style.zIndex = "5";
     document.body.appendChild(layer);
 
-        const LANES = new Array(12, 22, 32, 42, 52, 62, 72, 82);
-    const laneCooldowns = new Array(0, 0, 0, 0, 0, 0, 0, 0);
+    const LANES = [12, 22, 32, 42, 52, 62, 72, 82];
+    const laneCooldowns = [0, 0, 0, 0, 0, 0, 0, 0];
 
     function pickFreeLane() {
         const now = Date.now();
         const free = [];
         for (let i = 0; i < LANES.length; i++) {
-            if (now - laneCooldowns.at(i) > 2600) {
+            if (now - laneCooldowns[i] > 2600) {
                 free.push(i);
             }
         }
         const idx = free.length > 0
-            ? free.at(Math.floor(Math.random() * free.length))
+            ? free[Math.floor(Math.random() * free.length)]
             : Math.floor(Math.random() * LANES.length);
         laneCooldowns[idx] = now;
-        return LANES.at(idx);
+        return LANES[idx];
     }
 
     window.spawnBullet = function(customText, customColor, isSpecial) {
         if (game.bulletMode === "off") return;
         if (document.hidden) return;
 
-        const text = customText ? customText : QUOTES.at(Math.floor(Math.random() * QUOTES.length));
-        const isLegendary = isSpecial ? true : (Math.random() < 0.06);
-        const color = customColor ? customColor : (isLegendary ? "#ffd700" : COLORS.at(Math.floor(Math.random() * COLORS.length)));
+        const isGenie = !customText && Math.random() < 0.04;
+        const text = customText
+            ? customText
+            : (isGenie ? GENIE_QUOTES[Math.floor(Math.random() * GENIE_QUOTES.length)] : QUOTES[Math.floor(Math.random() * QUOTES.length)]);
+        const isLegendary = isSpecial ? true : (!isGenie && Math.random() < 0.06);
+        const color = customColor
+            ? customColor
+            : (isGenie ? "#00f0ff" : (isLegendary ? "#ffd700" : COLORS[Math.floor(Math.random() * COLORS.length)]));
 
+        const isMob = window.innerWidth <= 768;
         const el = document.createElement("div");
         el.innerText = isLegendary && !customText ? "★ " + text : text;
         el.style.position = "absolute";
-        el.style.left = "102vw";
+        el.style.left = (window.innerWidth + 16) + "px";
         el.style.top = pickFreeLane() + "vh";
         el.style.color = color;
-        el.style.fontSize = (isLegendary ? 17 : 13 + Math.floor(Math.random() * 4)) + "px";
+        el.style.fontSize = (isMob ? (isLegendary || isGenie ? 13 : 11.5) : (isLegendary || isGenie ? 17 : 13 + Math.floor(Math.random() * 4))) + "px";
         el.style.fontWeight = "bold";
         el.style.whiteSpace = "nowrap";
-        el.style.opacity = isLegendary ? "0.85" : "0.62";
+        el.style.opacity = isLegendary || isGenie ? "0.9" : "0.65";
         el.style.textShadow = "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000";
         el.style.willChange = "transform";
+        if (isGenie) {
+            el.style.transform = "translateX(0px) scaleX(-1)";
+        }
 
-        const duration = 9 + Math.random() * 5;
-        el.style.transition = "transform " + duration.toFixed(1) + "s linear";
         layer.appendChild(el);
+
+        const travelPx = window.innerWidth + el.offsetWidth + 80;
+        const pxPerSec = isMob ? 115 : 155;
+        const duration = Math.max(5.5, travelPx / pxPerSec);
+        el.style.transition = "transform " + duration.toFixed(2) + "s linear";
 
         requestAnimationFrame(function() {
             requestAnimationFrame(function() {
-                el.style.transform = "translateX(-150vw)";
+                el.style.transform = isGenie
+                    ? "translateX(-" + travelPx + "px) scaleX(-1)"
+                    : "translateX(-" + travelPx + "px)";
             });
         });
 
@@ -125,7 +145,8 @@
             '</div>' +
             '<button id="toggleBulletsBtn" style="padding:6px 12px; font-size:12px; font-weight:bold;">' + getModeLabel(game.bulletMode) + '</button>';
 
-        settingsView.appendChild(row);
+        const targetHost = document.getElementById("settingsBulletSlot") || settingsView;
+        targetHost.appendChild(row);
 
         document.getElementById("toggleBulletsBtn").addEventListener("click", function() {
             if (game.bulletMode === "chill") game.bulletMode = "chaos";
@@ -135,9 +156,6 @@
             this.innerText = getModeLabel(game.bulletMode);
             if (game.bulletMode === "off") {
                 layer.innerHTML = "";
-            } else {
-                        const targetHost = document.getElementById("settingsBulletSlot") || settingsView;
-        targetHost.appendChild(row);
             }
             if (typeof saveGame === "function") saveGame();
         });
