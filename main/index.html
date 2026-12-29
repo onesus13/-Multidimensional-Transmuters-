@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>|Multidimensional Transmuters| Beta v0.2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>|Multidimensional Transmuters| Beta <v0.3></title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
+    <script>
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    </script>
 </head>
 <body>
 <div id="appShell">
@@ -155,7 +160,6 @@
     }
 
     function triggerAmberEasterEgg() {
-        applyTheme("amber");
         const badgeEl = document.getElementById("hexBadge");
         if (badgeEl) {
             badgeEl.style.color = "#F0883E";
@@ -307,11 +311,11 @@
         updateUI();
     }
 
-    function getTickMultiplier() {
+        function getTickMultiplier() {
         const chTick = typeof getChallengeTickspeedMultiplier === "function" ? getChallengeTickspeedMultiplier() : 1;
         const litho = typeof window.getLithoGlobalMultipliers === "function" ? window.getLithoGlobalMultipliers() : { tickspeedMult: 1 };
         const gMults = typeof window.getGraphMultipliers === "function" ? window.getGraphMultipliers() : { dimMult: 1, tickMult: 1, pktMult: 1 };
-        const raw = new Decimal(1.15).pow(game.tickspeedBought).mul(chTick).mul(litho.tickspeedMult || 1);
+        const raw = new Decimal(1.15).pow(game.tickspeedBought).mul(chTick).mul(litho.tickspeedMult || 1).mul(gMults.tickMult || 1);
         return typeof applyTickspeedCap === "function" ? applyTickspeedCap(raw) : raw;
     }
 
@@ -320,13 +324,19 @@
         const flashMult = D(typeof getFlashMultiplier === "function" ? getFlashMultiplier() : 1);
         const oemMult = D(typeof window.getOemGlobalMultiplier === "function" ? window.getOemGlobalMultiplier() : 1);
         const litho = typeof window.getLithoGlobalMultipliers === "function" ? window.getLithoGlobalMultipliers() : { fluxMult: new Decimal(1), fluxExp: 1 };
-        let total = tickMult.mul(flashMult).mul(oemMult).mul(D(litho.fluxMult || 1));
+        const coolMult = D(typeof window.getCoolingMultiplier === "function" ? window.getCoolingMultiplier() : 1);
+        const gMults = typeof window.getGraphMultipliers === "function" ? window.getGraphMultipliers() : { dimMult: 1, tickMult: 1, pktMult: 1 };
+
+        let total = tickMult
+            .mul(flashMult)
+            .mul(oemMult)
+            .mul(D(litho.fluxMult || 1))
+            .mul(coolMult)
+            .mul(D(gMults.dimMult || 1));
+
         if (litho.fluxExp && litho.fluxExp > 1 && total.gt(1)) {
             const expVal = Number(total.log10()) * Number(litho.fluxExp);
             if (Number.isFinite(expVal)) total = new Decimal("1e" + Math.floor(expVal));
-         const coolMult = D(typeof window.getCoolingMultiplier === "function" ? window.getCoolingMultiplier() : 1);
-        const gMults = typeof window.getGraphMultipliers === "function" ? window.getGraphMultipliers() : { dimMult: 1, tickMult: 1, pktMult: 1 };
-        let total = tickMult.mul(flashMult).mul(oemMult).mul(D(litho.fluxMult || 1)).mul(coolMult).mul(D(gMults.dimMult || 1));
         }
         return total;
     }
@@ -410,9 +420,6 @@
     }, 50);
 
     setInterval(saveGame, 5000);
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
 </script>
 <script src="js/flash/flash-core.js"></script>
 <script src="js/dimensions.js"></script>

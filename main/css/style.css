@@ -276,3 +276,158 @@ button:disabled {
 #flash-btn:not(:disabled):hover {
     background: #3d2900;
 }
+/* === ANDROID & MOBILE TOUCH OPTIMIZATION (Beta v0.3) === */
+html, body {
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea, .tab-btn, .ach-card, .pcb-node {
+    touch-action: manipulation;
+}
+/* Hide mobile HUD & backdrop on Desktop */
+#mobileStickyHud,
+#mobileDrawerBackdrop {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    html, body {
+        overflow-y: auto !important;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+    }
+
+    /* Lock background scroll while left drawer is open */
+    body.mobile-drawer-open {
+        overflow: hidden !important;
+        touch-action: none !important;
+    }
+
+    body {
+        padding: 6px;
+        font-size: 13px;
+    }
+
+    #appShell {
+        display: block !important;
+    }
+
+    /* Sticky Mobile Top HUD */
+    #mobileStickyHud {
+        position: sticky;
+        top: 0;
+        z-index: 850;
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        background: rgba(13, 17, 23, 0.96);
+        border: 1px solid #30363d;
+    }
+
+    /* Dark backdrop when left drawer is open */
+    #mobileDrawerBackdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 950;
+        background: rgba(0, 0, 0, 0.65);
+        touch-action: none;
+    }
+
+    body.mobile-drawer-open #mobileDrawerBackdrop {
+        display: block !important;
+    }
+
+    /* Slide-out Left Drawer (mirrors desktop sidebar!) */
+    .tab-bar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        bottom: 0 !important;
+        width: 230px !important;
+        max-width: 76vw !important;
+        height: 100vh !important;
+        z-index: 1000 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        overflow-y: auto !important;
+        padding: 10px 8px !important;
+        gap: 6px !important;
+        background: #0d1117 !important;
+        border-right: 1px solid #58a6ff !important;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+    }
+
+    body.mobile-drawer-open .tab-bar {
+        transform: translateX(0);
+    }
+
+    /* Prevent flexbox from stretching drawer buttons vertically! */
+    .tab-bar .tab-btn {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        max-height: 34px !important;
+        padding: 0 10px !important;
+        font-size: 12px !important;
+        line-height: 34px !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        text-align: left !important;
+    }
+
+    /* Keep Theme block inside drawer compact too */
+    .tab-bar > div {
+        flex: 0 0 auto !important;
+        height: auto !important;
+        padding: 4px 0 6px 0 !important;
+    }
+
+    .tab-bar > div button {
+        flex: 0 0 auto !important;
+        height: 24px !important;
+        min-height: 24px !important;
+        padding: 2px 7px !important;
+        font-size: 11px !important;
+    }
+
+    /* Keep original vanilla buttons compact on mobile cards */
+    .dim-row button,
+    .control-block button {
+        min-height: 30px;
+        padding: 4px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    #lithoPcbViewport, #lithoPcbCanvas, .pcb-viewport {
+        height: 320px !important;
+        touch-action: none !important;
+    }
+
+    #graphPlotCanvas {
+        height: 190px !important;
+    }
+
+    #graphExprInput {
+        min-width: 100% !important;
+        font-size: 13px !important;
+    }
+}
+html:has(body.mobile-drawer-open),
+body.mobile-drawer-open {
+    overflow: hidden !important;
+    height: 100vh !important;
+    touch-action: none !important;
+}

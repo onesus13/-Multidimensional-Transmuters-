@@ -8,7 +8,8 @@
         "js/updater.js",
         "js/graphs.js",
         "js/requirements.js",
-        "js/flash/cooling.js"
+        "js/flash/cooling.js",
+        "js/mobile-drawer.js"
     ];
 
     let loaded = 0;
