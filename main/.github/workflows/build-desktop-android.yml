@@ -9,12 +9,6 @@ on:
 permissions:
   contents: write
 
-
-defaults: 
-  run:
-    working-directory: main
-
-
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -24,6 +18,8 @@ jobs:
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          node -e "const fs=require('fs'); console.log('ROOT FILES:', fs.readdirSync('.')); if(!fs.existsSync('package.json')) fs.writeFileSync('package.json', JSON.stringify({name:'multidimensional-transmuters',version:'0.3.0',private:true,scripts:{tauri:'tauri'},devDependencies:{'@tauri-apps/cli':'^2.2.0'}},null,2));"
       - run: npm install
       - run: npx tauri icon assets/hacker.jpg
       - run: npx tauri build --bundles nsis
@@ -51,6 +47,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
+      - run: |
+          node -e "const fs=require('fs'); console.log('ROOT FILES:', fs.readdirSync('.')); if(!fs.existsSync('package.json')) fs.writeFileSync('package.json', JSON.stringify({name:'multidimensional-transmuters',version:'0.3.0',private:true,scripts:{tauri:'tauri'},devDependencies:{'@tauri-apps/cli':'^2.2.0'}},null,2));"
       - run: npm install
       - run: npx tauri android init
       - run: npx tauri icon assets/hacker.jpg
