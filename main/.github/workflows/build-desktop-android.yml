@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+
+defaults: 
+  run:
+    working-directory: main
+
+
 jobs:
   build-windows:
     runs-on: windows-latest
