@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>|Multidimensional Transmuters| Beta v0.2</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="manifest" href="manifest.json">
 </head>
 <body>
 <div id="appShell">
@@ -409,6 +410,9 @@
     }, 50);
 
     setInterval(saveGame, 5000);
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 </script>
 <script src="js/flash/flash-core.js"></script>
 <script src="js/dimensions.js"></script>
